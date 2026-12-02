@@ -70,4 +70,4 @@ Recommend keeping the currently configured model string only if it is verified t
 6. After deploy to a Vercel preview: open `/x/y/z` and confirm the app loads.
 
 ## Status
-Not started
+Done

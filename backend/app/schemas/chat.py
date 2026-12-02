@@ -1,13 +1,13 @@
-from pydantic import BaseModel
-from typing import List, Optional
+from pydantic import BaseModel, Field
+from typing import List, Literal
 
 class ChatMessage(BaseModel):
-    role: str #"user" or "assistant"
+    role: Literal["user", "assistant"]
     content: str
 
 class ChatRequest(BaseModel):
-    question: str
-    history: Optional[List[ChatMessage]] = [] # For conversation memory
+    question: str = Field(max_length=1000)
+    history: List[ChatMessage] = Field(default_factory=list, max_length=10)  # For conversation memory
 
 class ChatResponse(BaseModel):
     answer: str

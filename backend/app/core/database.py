@@ -3,9 +3,9 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from app.core.config import settings
 
 #  1. Create the database engine
-# echo = True means that every SQL query executed against the database
-# will be printed in the terminal. This is especially useful for learning and debugging
-engine = create_engine(settings.DATABASE_URL, echo=True)
+# pool_pre_ping checks each pooled connection before use, so connections that
+# Neon has closed while idle are replaced instead of failing the request.
+engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
 
 # 2. Create a session factory
 # autocommit = False: We will manually decide when to commit changes to the database.

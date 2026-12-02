@@ -4,9 +4,9 @@ A full-stack AI engineering portfolio featuring production-oriented LLM systems,
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-naseemtahir--ai.vercel.app-10b981?style=for-the-badge\&logo=vercel\&logoColor=white)](https://naseemtahir-ai.vercel.app)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge\&logo=fastapi\&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/Frontend-React%2018-61DAFB?style=for-the-badge\&logo=react\&logoColor=black)](https://react.dev/)
+[![React](https://img.shields.io/badge/Frontend-React%2019-61DAFB?style=for-the-badge\&logo=react\&logoColor=black)](https://react.dev/)
 [![PostgreSQL](https://img.shields.io/badge/Database-Neon%20PostgreSQL-336791?style=for-the-badge\&logo=postgresql\&logoColor=white)](https://neon.tech/)
-[![Groq](https://img.shields.io/badge/AI%20Engine-Groq%20Llama%203-F05032?style=for-the-badge\&logo=ai\&logoColor=white)](https://groq.com/)
+[![Groq](https://img.shields.io/badge/AI%20Engine-Groq%20GPT--OSS%2020B-F05032?style=for-the-badge\&logo=ai\&logoColor=white)](https://groq.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Styling-Tailwind%20CSS-38B2AC?style=for-the-badge\&logo=tailwind-css\&logoColor=white)](https://tailwindcss.com/)
 
 **[Live Portfolio](https://naseemtahir-ai.vercel.app)** · **[API Documentation](https://naseemtahir-ai.vercel.app/docs)** · **[LinkedIn](https://linkedin.com/in/naseem-tahir-balti)**
@@ -17,9 +17,9 @@ This project is more than a static portfolio. It is a full-stack application des
 
 ### Key Features
 
-* **Full-stack architecture:** React 18 + Vite frontend with an asynchronous FastAPI backend.
+* **Full-stack architecture:** React 19 + Vite frontend with a FastAPI backend.
 * **Database-driven content:** Skills, projects, and metadata stored in Neon PostgreSQL using SQLAlchemy 2.0.
-* **Grounded AI assistant:** Groq-powered Llama 3 agent that answers questions using a curated engineering knowledge base.
+* **Grounded AI assistant:** Groq-powered GPT-OSS 20B agent that answers questions using a curated engineering knowledge base.
 * **Hybrid RAG experience:** Demonstrates retrieval-based AI systems, including pgvector and BM25 concepts.
 * **Migration management:** Version-controlled database schema changes with Alembic.
 * **Performance-focused UI:** On-demand project videos and a responsive, component-based interface.
@@ -27,14 +27,14 @@ This project is more than a static portfolio. It is a full-stack application des
 ## Architecture
 
 ```text
-React 18 + Vite + Tailwind CSS
+React 19 + Vite + Tailwind CSS
               │
               ▼
        FastAPI REST API
               │
        ┌──────┴──────┐
        ▼             ▼
-Neon PostgreSQL   Groq Llama 3
+Neon PostgreSQL   Groq GPT-OSS 20B
 SQLAlchemy 2.0   Grounded AI Agent
 Alembic          Conversation History
 ```
@@ -43,8 +43,9 @@ Alembic          Conversation History
 
 ### Grounded AI Agent
 
-* Endpoint: `/api/v1/chat/`
-* Powered by Groq and `llama-3.3-70b-versatile`.
+* Endpoint: `/api/v1/chat`
+* Powered by Groq and `openai/gpt-oss-20b`.
+* Limits: questions up to 1000 characters, up to 10 history items, history roles limited to `user` and `assistant`.
 * Uses curated system context to provide relevant, experience-based responses.
 * Maintains a sliding conversation history to preserve context within token limits.
 * Includes optimistic UI updates and automatic chat scrolling.
@@ -71,7 +72,7 @@ Featured examples include:
 
 | Layer           | Technology              |
 | --------------- | ----------------------- |
-| Frontend        | React 18, Vite          |
+| Frontend        | React 19, Vite          |
 | Styling         | Tailwind CSS            |
 | Icons & Media   | Lucide React            |
 | HTTP Client     | Axios                   |
@@ -80,25 +81,26 @@ Featured examples include:
 | Database        | Neon PostgreSQL         |
 | ORM             | SQLAlchemy 2.0          |
 | Migrations      | Alembic                 |
-| AI              | Groq Cloud SDK, Llama 3 |
+| AI              | Groq Cloud SDK, GPT-OSS 20B |
 | Package Manager | uv                      |
 | Deployment      | Vercel                  |
 
 ## Project Structure
 
 ```text
-naseem-ai-portfolio/
+MyPortfolio/
+├── .claude/specs/            # Build specs for the portfolio upgrade
 ├── backend/
 │   ├── alembic/              # Database migrations
 │   ├── app/
-│   │   ├── api/              # API routes
+│   │   ├── api/              # API routes (health, projects, skills, chat)
 │   │   ├── core/             # Configuration, database, AI context
 │   │   ├── models/           # SQLAlchemy models
 │   │   ├── schemas/          # Pydantic schemas
 │   │   └── main.py           # FastAPI application
+│   ├── .env.example
 │   ├── pyproject.toml
-│   ├── requirements.txt
-│   └── vercel.json
+│   └── requirements.txt
 │
 └── frontend/
     ├── src/
@@ -107,9 +109,10 @@ naseem-ai-portfolio/
     │   ├── services/         # API communication
     │   ├── App.jsx
     │   └── main.jsx
+    ├── .env.example
     ├── index.html
-    ├── tailwind.config.js
-    └── vercel.json
+    ├── vercel.json           # SPA fallback rewrite
+    └── vite.config.js
 ```
 
 ## API Reference
@@ -119,11 +122,11 @@ All endpoints are prefixed with `/api/v1`.
 | Method | Endpoint     | Description                     |
 | ------ | ------------ | ------------------------------- |
 | GET    | `/health`    | Check API and database health   |
-| GET    | `/skills/`   | Retrieve skills                 |
-| POST   | `/skills/`   | Create a skill                  |
-| GET    | `/projects/` | Retrieve project case studies   |
-| POST   | `/projects/` | Create a project                |
-| POST   | `/chat/`     | Ask the AI assistant a question |
+| GET    | `/skills`    | Retrieve skills                 |
+| POST   | `/skills`    | Create a skill                  |
+| GET    | `/projects`  | Retrieve project case studies   |
+| POST   | `/projects`  | Create a project                |
+| POST   | `/chat`      | Ask the AI assistant a question |
 
 Interactive Swagger documentation is available at `/docs`.
 
@@ -153,13 +156,15 @@ source .venv/bin/activate  # Windows: .venv\Scripts\activate
 uv sync
 ```
 
-Create `backend/.env`:
+Create `backend/.env` (a template is in `backend/.env.example`):
 
 ```env
 PROJECT_NAME="Naseem AI Portfolio API"
 DATABASE_URL="postgresql+psycopg://<username>:<password>@<host>/<dbname>?sslmode=require"
 GROQ_API_KEY="gsk_your_groq_api_key_here"
 ```
+
+`DATABASE_URL` has no default and must be set.
 
 Run migrations:
 
@@ -185,11 +190,13 @@ cd frontend
 npm install
 ```
 
-Optional: create `.env.local`:
+Optional: create `.env.local` (a template is in `frontend/.env.example`):
 
 ```env
-VITE_API_URL=http://localhost:8000/api/v1
+VITE_API_BASE_URL=http://localhost:8000/api/v1
 ```
+
+If unset in development, the app falls back to `http://localhost:8000/api/v1` and logs a warning. Production builds fail without `VITE_API_BASE_URL` (or the legacy `VITE_API_URL`).
 
 Start the development server:
 
@@ -197,7 +204,7 @@ Start the development server:
 npm run dev
 ```
 
-The frontend will be available at `http://localhost:5173`.
+The frontend will be available at `http://localhost:3000`.
 
 ## Deployment
 
@@ -219,10 +226,10 @@ The project is designed for deployment on Vercel as two integrated projects.
 * **Required Environment Variable:**
 
 ```env
-VITE_API_URL=https://your-backend-api.vercel.app/api/v1
+VITE_API_BASE_URL=https://your-backend-api.vercel.app/api/v1
 ```
 
-Deployment routing is configured through the respective `vercel.json` files.
+The frontend's `vercel.json` rewrites unknown paths to `index.html`, so deep links such as `/admin` load the SPA instead of a 404.
 
 ## Author
 

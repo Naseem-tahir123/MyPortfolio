@@ -1,4 +1,3 @@
-import React from 'react';
 import { Terminal, ArrowRight, Bot } from 'lucide-react';
 
 const Hero = () => {
@@ -30,7 +29,6 @@ const Hero = () => {
                         View Projects
                     </a>
 
-                    {/* This button will open our AI chatbot in future */}
                     <button className="flex items-center gap-2 rounded-lg border border-white/10 bg-card/70 px-6 py-3.5 font-semibold text-white transition-colors duration-200 hover:border-primary/50 hover:bg-card sm:px-7">
                         <Bot size={20} className="text-primary" />
                         Chat with my Resume

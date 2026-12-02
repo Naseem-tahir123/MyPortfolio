@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { X } from 'lucide-react';
 
 const VideoModal = ({ isOpen, onClose, videoUrl, title }) => {
@@ -23,7 +23,7 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title }) => {
     const isDirectVideo = videoUrl.endsWith('.mp4') || videoUrl.endsWith('.webm');
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
 
             {/* Close the modal when clicking the background */}
             <div className="absolute inset-0" onClick={onClose} />

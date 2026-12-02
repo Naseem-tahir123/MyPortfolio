@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Terminal, Menu, X } from 'lucide-react';
 import { FiGithub, FiLinkedin } from 'react-icons/fi';
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { getSkills } from '../services/api';
 import { Code2, Loader } from 'lucide-react';
 

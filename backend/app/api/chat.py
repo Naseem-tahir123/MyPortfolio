@@ -1,18 +1,24 @@
-from http import client
+import logging
+
 from app.core.config import settings
 from fastapi import APIRouter, HTTPException
 from groq import Groq
 from app.core.ai_context import SYSTEM_PROMPT
 from app.schemas.chat import ChatRequest, ChatResponse
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
+
+# Model served by Groq. Verified against Groq's production model list (docs.groq.com/models).
+CHAT_MODEL = "openai/gpt-oss-20b"
 
 @router.post("/chat", response_model = ChatResponse)
 def ask_ai(payload: ChatRequest):
     if not settings.GROQ_API_KEY:
+        logger.error("GROQ_API_KEY is not set; /chat is unavailable.")
         raise HTTPException(
             status_code = 503,
-            detail = "Groq API key is not configured in .env file."
+            detail = "The AI assistant is temporarily unavailable."
         )
 
     try:
@@ -31,10 +37,9 @@ def ask_ai(payload: ChatRequest):
         # Add the latest user question
         messages.append({"role":"user","content":payload.question})
 
-        # Call Llama 3 through Groq
         chat_completion = client.chat.completions.create(
             messages=messages,
-            model="openai/gpt-oss-20b",
+            model=CHAT_MODEL,
             temperature=0.2, # Use low temperature for factual answers
             max_tokens = 300
         )
@@ -42,8 +47,10 @@ def ask_ai(payload: ChatRequest):
         reply = chat_completion.choices[0].message.content
         return ChatResponse(answer=reply)
 
-    except Exception as e:
+    except Exception:
+        # Keep details server-side only; the client gets a generic message.
+        logger.exception("Groq chat completion failed (model=%s)", CHAT_MODEL)
         raise HTTPException(
             status_code=500,
-            detail=f"AI Service Error: {str(e)}"
+            detail="The AI assistant could not answer right now. Please try again later."
         )

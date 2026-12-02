@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Bot, X, Send, Sparkles, Loader2 } from 'lucide-react';
 import { askAI } from '../services/api';
 
@@ -85,7 +85,7 @@ const ChatWidget = () => {
 
             {/* 2. Interactive Chat Window */}
             {isOpen && (
-                <div className="w-[360px] sm:w-[400px] h-[520px] bg-card border border-gray-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-6 duration-200">
+                <div className="w-[360px] sm:w-[400px] h-[520px] bg-card border border-gray-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
 
                     {/* Header */}
                     <div className="bg-dark/80 px-4 py-3 border-b border-gray-800 flex items-center justify-between">

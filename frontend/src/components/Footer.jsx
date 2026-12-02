@@ -1,4 +1,3 @@
-import React from 'react';
 import { Terminal, Heart } from 'lucide-react';
 
 const Footer = () => {

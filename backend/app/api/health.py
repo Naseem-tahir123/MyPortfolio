@@ -1,8 +1,12 @@
+import logging
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.core.config import settings
 from app.api.deps import get_db
+
+logger = logging.getLogger(__name__)
 
 # APIRouter allows us to organize and keep our routes in separate files.
 router = APIRouter()
@@ -14,11 +18,11 @@ def health_check(db: Session = Depends(get_db)):
         # Execute a raw SQL query to verify that the database is accessible
         db.execute(text("SELECT 1"))
         db_status = "connected"
-    except Exception as e:
-        # Return the error message if the database connection fails
-        db_status = f"disconnected (Error: {str(e)})"
+    except Exception:
+        # Log the details server-side; do not expose driver or connection text.
+        logger.exception("Health check: database query failed")
+        db_status = "disconnected"
 
-    
     return {
         "status": "ok",
         "project_name": settings.PROJECT_NAME,

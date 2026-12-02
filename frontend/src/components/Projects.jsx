@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { getProjects } from '../services/api';
 import VideoModal from './VideoModel';
 import { FolderGit2, ExternalLink, PlayCircle, Loader } from 'lucide-react';
@@ -64,7 +64,7 @@ const Projects = () => {
 
                                 {/* Short Description */}
                                 <p className="text-gray-400 mb-6 text-sm leading-relaxed">
-                                    {project.short_description}
+                                    {project.description}
                                 </p>
 
                                 {/* Tech Stack Tags */}
