@@ -76,4 +76,4 @@ Note: `GET /projects` currently returns all rows. Change to published-only. Exis
 4. Add pytest tests (spec 14 will set up the harness; this spec adds `tests/test_public_api.py` with the cases above, or a manual checklist if spec 14 is not yet done).
 
 ## Status
-Not started
+In progress: code complete and verified on local Postgres 18 (upgrade, downgrade, re-upgrade, seed twice, 27/27 API checks). Blocked on the Neon dev-branch run: no dev branch URL was available.

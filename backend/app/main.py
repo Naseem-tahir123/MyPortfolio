@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
-from app.api import health, projects, skills, chat
+from app.api import health, projects, skills, chat, profile as profile_api
 from app.core.database import engine, Base
 from app.models import *  # Import all models  
 
@@ -37,6 +37,11 @@ app.include_router(
     skills.router,
     prefix = settings.API_V1_STR,
     tags = ["Skills"]
+)
+app.include_router(
+    profile_api.router,
+    prefix = settings.API_V1_STR,
+    tags = ["Profile"]
 )
 app.include_router(
     chat.router,

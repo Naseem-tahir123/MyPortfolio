@@ -1,4 +1,6 @@
-from sqlalchemy import String, Integer
+from datetime import datetime
+
+from sqlalchemy import String, Integer, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 
@@ -13,3 +15,18 @@ class Skill(Base):
 
     # Top skill flag to indicate if the skill is a core strength of the user. This can be used to highlight key skills in the portfolio.
     is_core_strength: Mapped[bool] = mapped_column(default  =False)
+
+    # "draft" or "published". Only published rows are served publicly.
+    status: Mapped[str] = mapped_column(
+        String(16), default="draft", server_default="draft", index=True
+    )
+    sort_order: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0", index=True
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

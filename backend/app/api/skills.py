@@ -1,18 +1,19 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from typing import List
 
 from app.api.deps import get_db
 from app.models.skill import Skill
-from app.schemas.skill import SkillCreate, SkillResponse
+from app.schemas.skill import SkillCreate, SkillRead
 
 router = APIRouter()
 
 # 1. CREATE SKILL (POST Method)
-@router.post("/skills", response_model=SkillResponse)
+@router.post("/skills", response_model=SkillRead)
 def create_skill(skill: SkillCreate, db: Session = Depends(get_db)):
     # Check if the skill already exists
-    existing_skill = db.query(Skill).filter(Skill.name == skill.name).first()
+    existing_skill = db.scalar(select(Skill).where(Skill.name == skill.name))
     if existing_skill:
         raise HTTPException(
             status_code=400,
@@ -28,8 +29,12 @@ def create_skill(skill: SkillCreate, db: Session = Depends(get_db)):
     return new_skill
 
 
-# 2. GET ALL SKILLS (GET Method)
-@router.get("/skills", response_model=List[SkillResponse])
+# 2. GET PUBLISHED SKILLS (GET Method)
+@router.get("/skills", response_model=List[SkillRead])
 def get_all_skills(db: Session = Depends(get_db)):
-    skills = db.query(Skill).all()
-    return skills
+    stmt = (
+        select(Skill)
+        .where(Skill.status == "published")
+        .order_by(Skill.sort_order, Skill.id)
+    )
+    return db.scalars(stmt).all()
