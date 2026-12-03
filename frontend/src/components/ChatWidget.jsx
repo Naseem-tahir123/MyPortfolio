@@ -72,38 +72,38 @@ const ChatWidget = () => {
             {!isOpen && (
                 <button
                     onClick={() => setIsOpen(true)}
-                    className="flex items-center gap-2 px-5 py-3 rounded-full bg-primary text-dark font-bold shadow-lg shadow-primary/25 hover:bg-emerald-400 hover:scale-105 transition-all duration-200"
+                    className="flex items-center gap-2 px-5 py-3 rounded-full bg-accent text-on-accent font-bold hover:bg-accent/85 hover:scale-105 transition-all duration-(--duration-fast) ease-standard"
                 >
                     <Bot size={22} />
                     <span>Chat with AI</span>
                     <span className="flex h-2 w-2 relative">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-dark opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-dark"></span>
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-bg opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-bg"></span>
                     </span>
                 </button>
             )}
 
             {/* 2. Interactive Chat Window */}
             {isOpen && (
-                <div className="w-[360px] sm:w-[400px] h-[520px] bg-card border border-gray-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+                <div className="w-[360px] sm:w-[400px] h-[520px] bg-surface border border-line rounded-2xl shadow-2xl flex flex-col overflow-hidden">
 
                     {/* Header */}
-                    <div className="bg-dark/80 px-4 py-3 border-b border-gray-800 flex items-center justify-between">
+                    <div className="bg-bg/80 px-4 py-3 border-b border-line flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <div className="p-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20">
+                            <div className="p-1.5 rounded-lg bg-accent/10 text-accent border border-accent/20">
                                 <Sparkles size={18} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-white leading-tight">Naseem AI Agent</h3>
-                                <p className="text-[11px] text-primary flex items-center gap-1">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block"></span>
+                                <h3 className="text-sm font-bold text-text leading-tight">Naseem AI Agent</h3>
+                                <p className="text-[11px] text-accent flex items-center gap-1">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block"></span>
                                     Grounded on Resume & Projects
                                 </p>
                             </div>
                         </div>
                         <button
                             onClick={() => setIsOpen(false)}
-                            className="text-gray-400 hover:text-white p-1 rounded-md transition-colors"
+                            className="text-muted hover:text-text p-1 rounded-md transition-colors"
                         >
                             <X size={18} />
                         </button>
@@ -118,8 +118,8 @@ const ChatWidget = () => {
                             >
                                 <div
                                     className={`max-w-[85%] text-xs md:text-sm p-3 rounded-xl leading-relaxed ${msg.role === 'user'
-                                            ? 'bg-primary text-dark font-medium rounded-br-none'
-                                            : 'bg-dark/90 text-gray-200 border border-gray-800 rounded-bl-none shadow-sm'
+                                            ? 'bg-accent text-on-accent font-medium rounded-br-none'
+                                            : 'bg-bg/90 text-text border border-line rounded-bl-none shadow-sm'
                                         }`}
                                 >
                                     {msg.content}
@@ -130,8 +130,8 @@ const ChatWidget = () => {
                         {/* Loading Indicator */}
                         {loading && (
                             <div className="flex justify-start">
-                                <div className="bg-dark/90 text-gray-400 p-3 rounded-xl border border-gray-800 flex items-center gap-2 text-xs">
-                                    <Loader2 size={14} className="animate-spin text-primary" />
+                                <div className="bg-bg/90 text-muted p-3 rounded-xl border border-line flex items-center gap-2 text-xs">
+                                    <Loader2 size={14} className="animate-spin text-accent" />
                                     <span>Thinking...</span>
                                 </div>
                             </div>
@@ -141,12 +141,12 @@ const ChatWidget = () => {
 
                     {/* Quick Suggestions (Display when there are only 1-2 messages) */}
                     {messages.length <= 2 && (
-                        <div className="px-3 py-1.5 bg-dark/40 flex flex-wrap gap-1.5 border-t border-gray-800/60">
+                        <div className="px-3 py-1.5 bg-bg/40 flex flex-wrap gap-1.5 border-t border-line">
                             {suggestions.map((suggestion, idx) => (
                                 <button
                                     key={idx}
                                     onClick={() => handleSend(suggestion)}
-                                    className="text-[10px] bg-card hover:border-primary/40 border border-gray-700 text-gray-300 px-2.5 py-1 rounded-full transition-colors"
+                                    className="text-[10px] bg-surface hover:border-accent/40 border border-line text-text px-2.5 py-1 rounded-full transition-colors"
                                 >
                                     {suggestion}
                                 </button>
@@ -157,19 +157,19 @@ const ChatWidget = () => {
                     {/* Input Box */}
                     <form
                         onSubmit={(e) => { e.preventDefault(); handleSend(); }}
-                        className="p-3 bg-dark/80 border-t border-gray-800 flex items-center gap-2"
+                        className="p-3 bg-bg/80 border-t border-line flex items-center gap-2"
                     >
                         <input
                             type="text"
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             placeholder="Ask about my AI experience..."
-                            className="flex-1 bg-card border border-gray-700 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-primary"
+                            className="flex-1 bg-surface border border-line rounded-lg px-3 py-2 text-xs text-text placeholder:text-muted focus:outline-none focus:border-accent"
                         />
                         <button
                             type="submit"
                             disabled={loading || !input.trim()}
-                            className="p-2 bg-primary text-dark rounded-lg hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            className="p-2 bg-accent text-on-accent rounded-lg hover:bg-accent/85 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                             <Send size={16} />
                         </button>

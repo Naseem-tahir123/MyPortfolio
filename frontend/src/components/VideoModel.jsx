@@ -28,16 +28,16 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title }) => {
             {/* Close the modal when clicking the background */}
             <div className="absolute inset-0" onClick={onClose} />
 
-            <div className="relative w-full max-w-4xl bg-card border border-gray-700 rounded-2xl overflow-hidden shadow-2xl z-10">
+            <div className="relative w-full max-w-4xl bg-surface border border-line rounded-2xl overflow-hidden shadow-2xl z-10">
 
                 {/* Modal Top Bar */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800 bg-dark/70">
-                    <h3 className="text-sm font-semibold text-white truncate max-w-[80%]">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-bg/70">
+                    <h3 className="text-sm font-semibold text-text truncate max-w-[80%]">
                         Demo: {title}
                     </h3>
                     <button
                         onClick={onClose}
-                        className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
+                        className="p-1 rounded-lg text-muted hover:text-text hover:bg-line transition-colors"
                     >
                         <X size={20} />
                     </button>

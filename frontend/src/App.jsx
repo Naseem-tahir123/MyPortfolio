@@ -8,7 +8,7 @@ function App() {
   return (
     <Router>
       <Navbar />
-      <div className="min-h-screen bg-dark flex flex-col justify-between selection:bg-primary selection:text-dark">
+      <div className="min-h-screen bg-bg flex flex-col justify-between">
         <Routes>
           <Route path="/" element={<Home />} />
         </Routes>

@@ -70,4 +70,4 @@ Accent is teal in both modes. Brand primary emerald is retired except as an acce
 4. Grep check for removed classes.
 
 ## Status
-Not started
+Implemented. Palette kept as specified: every text/background pair passes AA (lowest: light accent on bg, 5.20:1). Added `on-accent` and `danger` tokens (both pass AA). Fonts: Fraunces (display), Inter (body), JetBrains Mono (labels). Existing components remapped to tokens; the full page restyle is in specs 06–08. Still to verify manually: no theme flash on a throttled reload, font-swap CLS, Lighthouse a11y score.
