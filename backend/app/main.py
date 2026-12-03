@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
-from app.api import health, projects, skills, chat, profile as profile_api
+from app.api import auth, health, projects, skills, chat, profile as profile_api
 from app.core.database import engine, Base
 from app.models import *  # Import all models  
 
@@ -13,16 +13,23 @@ app = FastAPI(
 
 )
 
-# Add CORS middleware to the application
+# Add CORS middleware to the application.
+# Explicit origins only (from CORS_ORIGINS; config rejects "*"), because the
+# admin session is a cookie and credentials must never go to any origin.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = ["*"],
+    allow_origins = settings.cors_origins,
     allow_credentials = True,
-    allow_methods = ["*"],
-    allow_headers = ["*"],
+    allow_methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers = ["Content-Type", "X-CSRF-Token"],
 )
 
 # Include the routes in the FastAPI application
+app.include_router(
+    auth.router,
+    prefix = settings.API_V1_STR,
+    tags = ["Auth"]
+)
 app.include_router(
     health.router,
     prefix = settings.API_V1_STR,

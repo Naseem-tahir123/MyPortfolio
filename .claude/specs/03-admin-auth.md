@@ -72,4 +72,4 @@ Make sure only Naseem can write content. Today `POST /projects` and `POST /skill
 4. Check `Access-Control-Allow-Origin` with `curl -H "Origin: https://evil.example"` → no allow header.
 
 ## Status
-Not started
+In progress: code complete; every acceptance item verified with TestClient against a throwaway SQLite DB. Not yet run: `alembic upgrade head` on Postgres/Neon, and committed pytest tests (spec 14 harness). `/chat` stays public on purpose (spec 11), the one exception to the write-route rule.

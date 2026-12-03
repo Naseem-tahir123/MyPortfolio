@@ -3,14 +3,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from typing import List
 
-from app.api.deps import get_db
+from app.api.deps import get_db, require_admin
 from app.models.skill import Skill
 from app.schemas.skill import SkillCreate, SkillRead
 
 router = APIRouter()
 
 # 1. CREATE SKILL (POST Method)
-@router.post("/skills", response_model=SkillRead)
+@router.post("/skills", response_model=SkillRead, dependencies=[Depends(require_admin)])
 def create_skill(skill: SkillCreate, db: Session = Depends(get_db)):
     # Check if the skill already exists
     existing_skill = db.scalar(select(Skill).where(Skill.name == skill.name))

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from app.api.deps import get_db
+from app.api.deps import get_db, require_admin
 from app.core.slug import slugify, unique_slug
 from app.models.project import Project
 from app.schemas.project import ProjectCreate, ProjectRead
@@ -9,7 +9,7 @@ from app.schemas.project import ProjectCreate, ProjectRead
 router = APIRouter()
 
 # 1. CREATE PROJECT (POST Method)
-@router.post("/projects", response_model=ProjectRead)
+@router.post("/projects", response_model=ProjectRead, dependencies=[Depends(require_admin)])
 def create_project(project: ProjectCreate, db: Session = Depends(get_db)):
     # Check if the project already exists
     existing_project = db.scalar(select(Project).where(Project.title == project.title))

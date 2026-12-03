@@ -162,14 +162,27 @@ Create `backend/.env` (a template is in `backend/.env.example`):
 PROJECT_NAME="Naseem AI Portfolio API"
 DATABASE_URL="postgresql+psycopg://<username>:<password>@<host>/<dbname>?sslmode=require"
 GROQ_API_KEY="gsk_your_groq_api_key_here"
+ENV=development
+JWT_SECRET=""      # 32+ chars; optional in development, required in production
+CORS_ORIGINS=""    # comma-separated origins; defaults to localhost:3000 in development
+COOKIE_DOMAIN=""   # optional
 ```
 
-`DATABASE_URL` has no default and must be set.
+`DATABASE_URL` has no default and must be set. With `ENV=production` the API refuses to start unless `JWT_SECRET` (at least 32 characters) and `CORS_ORIGINS` are set; `*` is never accepted as an origin. Never commit real values.
 
 Run migrations:
 
 ```bash
 alembic upgrade head
+```
+
+Create the admin account (credentials come from the environment only, never from a file; run it again to change the password):
+
+```bash
+# bash
+ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="a-long-password" python -m app.scripts.create_admin
+# PowerShell
+$env:ADMIN_EMAIL="you@example.com"; $env:ADMIN_PASSWORD="a-long-password"; python -m app.scripts.create_admin
 ```
 
 Start the API:
@@ -180,6 +193,14 @@ uvicorn app.main:app --reload --port 8000
 
 * API: http://127.0.0.1:8000
 * Swagger Docs: http://127.0.0.1:8000/docs
+
+#### Admin authentication
+
+* `POST /api/v1/auth/login` with `{"email", "password"}` sets two cookies: `access_token` (httpOnly JWT, 8 hours) and `csrf_token` (readable). The CSRF token is also returned in the response body.
+* `GET /api/v1/auth/me` returns the admin (and CSRF token) or 401. `POST /api/v1/auth/logout` clears both cookies.
+* Every `POST`/`PUT`/`PATCH`/`DELETE` except `/auth/login` and the public `/chat` requires the session cookie plus an `X-CSRF-Token` header equal to the CSRF token (401 without a valid session, 403 on a bad token).
+* Login is limited to 5 failed attempts per IP per 15 minutes (429 after that). The limit is kept in memory: it resets on restart and is per process. Behind a proxy, run uvicorn with `--proxy-headers --forwarded-allow-ips=<proxy ip>` so the real client IP is used.
+* Cookies are `SameSite=Strict`, so the browser sends them only when the frontend and API share a site (for example `example.com` and `api.example.com`). Plan the deploy domains accordingly.
 
 ### 3. Configure the Frontend
 
@@ -218,6 +239,9 @@ The project is designed for deployment on Vercel as two integrated projects.
 
   * `DATABASE_URL`
   * `GROQ_API_KEY`
+  * `ENV=production`
+  * `JWT_SECRET` (32+ random characters)
+  * `CORS_ORIGINS` (the frontend's origin)
 
 ### Frontend
 

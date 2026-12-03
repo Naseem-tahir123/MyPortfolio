@@ -12,6 +12,9 @@ router = APIRouter()
 # Model served by Groq. Verified against Groq's production model list (docs.groq.com/models).
 CHAT_MODEL = "openai/gpt-oss-20b"
 
+# Public on purpose: the visitor-facing chat widget calls this without a
+# session. It is the one write-method route not behind require_admin; spec 11
+# adds its rate limit.
 @router.post("/chat", response_model = ChatResponse)
 def ask_ai(payload: ChatRequest):
     if not settings.GROQ_API_KEY:
