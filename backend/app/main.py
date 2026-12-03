@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
-from app.api import auth, health, projects, skills, chat, profile as profile_api
+from app.api import admin, auth, health, projects, skills, chat, profile as profile_api
+from app.core.errors import register_error_handlers
 from app.core.database import engine, Base
 from app.models import *  # Import all models  
 
@@ -12,6 +13,9 @@ app = FastAPI(
     openapi_url = f"{settings.API_V1_STR}/openapi.json"
 
 )
+
+# Every error body is {"detail": "...", "code": "..."} (app/core/errors.py).
+register_error_handlers(app)
 
 # Add CORS middleware to the application.
 # Explicit origins only (from CORS_ORIGINS; config rejects "*"), because the
@@ -44,6 +48,11 @@ app.include_router(
     skills.router,
     prefix = settings.API_V1_STR,
     tags = ["Skills"]
+)
+app.include_router(
+    admin.router,
+    prefix = settings.API_V1_STR,
+    tags = ["Admin"]
 )
 app.include_router(
     profile_api.router,

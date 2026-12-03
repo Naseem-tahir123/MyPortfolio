@@ -1,12 +1,18 @@
 from datetime import datetime
-from typing import List, Literal, Optional
+from typing import Annotated, List, Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-Status = Literal["draft", "published"]
+from app.schemas.common import HttpsUrl, PartialModel, SortOrder, Status, Text, WriteModel
+from app.services.content import clean_tech_stack
+
+# Raw list is bounded too, so a huge payload is rejected before cleaning.
+TechStack = Annotated[List[str], Field(max_length=100), AfterValidator(clean_tech_stack)]
+Slug = Text(120)
 
 
 class ProjectBase(BaseModel):
+    # Plain types: used for responses, where stored rows are returned as they are.
     title: str
     description: str
     case_study: str
@@ -18,27 +24,39 @@ class ProjectBase(BaseModel):
     is_featured: bool = False
 
 
-class ProjectCreate(ProjectBase):
+class ProjectCreate(WriteModel):
+    title: Text(100)
+    description: Text(500)
+    case_study: Text(50_000)
+    tech_stack: TechStack = []
+    github_url: HttpsUrl(250) = None
+    demo_video_url: HttpsUrl(250) = None
+    live_url: HttpsUrl(250) = None
+    cover_image_url: HttpsUrl(500) = None
+    is_featured: bool = False
     # Optional: if omitted, the slug is generated from the title.
-    slug: Optional[str] = None
+    slug: Optional[Slug] = None
     status: Status = "draft"
-    sort_order: int = 0
+    # Optional: if omitted, the project goes to the end of the list.
+    sort_order: Optional[SortOrder] = None
 
 
-class ProjectUpdate(BaseModel):
+class ProjectUpdate(PartialModel):
     # Every field optional: a PATCH-style update only sends what changes.
-    title: Optional[str] = None
-    description: Optional[str] = None
-    case_study: Optional[str] = None
-    tech_stack: Optional[List[str]] = None
-    github_url: Optional[str] = None
-    demo_video_url: Optional[str] = None
-    live_url: Optional[str] = None
-    cover_image_url: Optional[str] = None
+    NOT_NULL = frozenset({"title", "description", "case_study", "tech_stack", "is_featured", "slug", "status", "sort_order"})
+
+    title: Optional[Text(100)] = None
+    description: Optional[Text(500)] = None
+    case_study: Optional[Text(50_000)] = None
+    tech_stack: Optional[TechStack] = None
+    github_url: HttpsUrl(250) = None
+    demo_video_url: HttpsUrl(250) = None
+    live_url: HttpsUrl(250) = None
+    cover_image_url: HttpsUrl(500) = None
     is_featured: Optional[bool] = None
-    slug: Optional[str] = None
+    slug: Optional[Slug] = None
     status: Optional[Status] = None
-    sort_order: Optional[int] = None
+    sort_order: Optional[SortOrder] = None
 
 
 class ProjectRead(ProjectBase):

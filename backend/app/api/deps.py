@@ -1,10 +1,11 @@
 import hmac
 from typing import Generator
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.database import SessionLocal
+from app.core.errors import APIError
 from app.core.security import decode_token
 from app.models.admin_user import AdminUser
 
@@ -25,11 +26,8 @@ def get_db() -> Generator:
         db.close()
 
 
-def _unauthorized() -> HTTPException:
-    return HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Not authenticated",
-    )
+def _unauthorized() -> APIError:
+    return APIError(status.HTTP_401_UNAUTHORIZED, "Not authenticated", "not_authenticated")
 
 
 def require_admin(request: Request, db: Session = Depends(get_db)) -> AdminUser:
@@ -63,9 +61,6 @@ def require_admin(request: Request, db: Session = Depends(get_db)) -> AdminUser:
             and hmac.compare_digest(header, cookie)
             and hmac.compare_digest(header, bound)
         ):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="CSRF token missing or invalid",
-            )
+            raise APIError(status.HTTP_403_FORBIDDEN, "CSRF token missing or invalid", "csrf_invalid")
 
     return admin

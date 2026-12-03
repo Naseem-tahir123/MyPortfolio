@@ -67,4 +67,4 @@ Legacy `POST /projects` and `POST /skills` (public paths from before) are remove
 3. Run the public-API checks from spec 02 after each admin write.
 
 ## Status
-Not started
+Done. Legacy `POST /projects` and `POST /skills` removed (not aliased): writes exist only under `/admin`.

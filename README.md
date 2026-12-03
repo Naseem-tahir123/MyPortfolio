@@ -93,10 +93,11 @@ MyPortfolio/
 ├── backend/
 │   ├── alembic/              # Database migrations
 │   ├── app/
-│   │   ├── api/              # API routes (health, projects, skills, chat)
+│   │   ├── api/              # API routes (health, auth, admin, projects, skills, profile, chat)
 │   │   ├── core/             # Configuration, database, AI context
 │   │   ├── models/           # SQLAlchemy models
 │   │   ├── schemas/          # Pydantic schemas
+│   │   ├── services/         # Content rules (slugs, reorder, validation)
 │   │   └── main.py           # FastAPI application
 │   ├── .env.example
 │   ├── pyproject.toml
@@ -122,11 +123,33 @@ All endpoints are prefixed with `/api/v1`.
 | Method | Endpoint     | Description                     |
 | ------ | ------------ | ------------------------------- |
 | GET    | `/health`    | Check API and database health   |
-| GET    | `/skills`    | Retrieve skills                 |
-| POST   | `/skills`    | Create a skill                  |
-| GET    | `/projects`  | Retrieve project case studies   |
-| POST   | `/projects`  | Create a project                |
+| GET    | `/skills`    | Published skills, in order      |
+| GET    | `/projects`  | Published projects, in order    |
+| GET    | `/projects/{slug}` | One published project     |
+| GET    | `/profile`   | The site profile                |
 | POST   | `/chat`      | Ask the AI assistant a question |
+
+### Admin endpoints
+
+All need the admin session cookie; writes also need the `X-CSRF-Token` header (see *Admin authentication* below).
+
+| Method | Endpoint | Body | Response |
+| ------ | -------- | ---- | -------- |
+| GET | `/admin/projects` | — | all projects, drafts included |
+| POST | `/admin/projects` | `ProjectCreate` | 201, draft unless `status: "published"` |
+| PATCH | `/admin/projects/{id}` | any subset of the fields | updated project |
+| DELETE | `/admin/projects/{id}` | — | 204 (hard delete) |
+| POST | `/admin/projects/reorder` | `{"ids": [3, 1, 2]}` | 204 |
+| GET / POST | `/admin/skills` | — / `SkillCreate` | list / 201 |
+| PATCH / DELETE | `/admin/skills/{id}` | `SkillUpdate` / — | skill / 204 |
+| POST | `/admin/skills/reorder` | `{"ids": [...]}` | 204 |
+| GET / PUT | `/admin/profile` | — / any subset of the profile fields | profile |
+
+* The old public `POST /projects` and `POST /skills` are removed; use the `/admin` routes.
+* Reorder: listed ids get `sort_order` 0..n-1; unlisted rows keep their order after them; unknown or repeated ids are a 422.
+* Slugs come from the title (a clash gets `-2`, `-3`, ...) and change when the title changes, unless a slug is sent. An explicit slug that is taken is a 409.
+* URLs must be `https://` or empty. `tech_stack`: at most 12 items of 40 characters, deduplicated ignoring case. Skill names are unique ignoring case (409). Unknown fields are a 422.
+* Every error body is `{"detail": "...", "code": "..."}`; validation errors add an `errors` list with one entry per field.
 
 Interactive Swagger documentation is available at `/docs`.
 

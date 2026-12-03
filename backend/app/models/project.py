@@ -10,7 +10,7 @@ class Project(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     title: Mapped[str] = mapped_column(String(100), unique=True, index=True)
-    # Generated from the title on create (app/core/slug.py), editable later.
+    # Generated from the title on create (app/services/content.py), editable later.
     slug: Mapped[str] = mapped_column(String(120), unique=True, index=True)
     description: Mapped[str] = mapped_column(String(500))
     case_study: Mapped[str] = mapped_column(Text)
