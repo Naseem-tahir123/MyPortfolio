@@ -33,9 +33,15 @@ export const getSkills = async () => {
 };
 
 
-// Function to fetch projects
-export const getProjects = async () => {
-    const response = await api.get('/projects');
+// Published projects in sort_order.
+export const getProjects = async (signal) => {
+    const response = await api.get('/projects', { signal });
+    return response.data;
+};
+
+// One published project by slug. Unknown slugs and drafts reject with a 404.
+export const getProject = async (slug, signal) => {
+    const response = await api.get(`/projects/${encodeURIComponent(slug)}`, { signal });
     return response.data;
 };
 

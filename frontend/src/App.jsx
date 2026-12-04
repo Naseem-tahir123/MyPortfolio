@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import Home from './pages/Home';
+import ProjectsIndex from './pages/ProjectsIndex';
 import ProjectDetail from './pages/ProjectDetail';
 import NotFound from './pages/NotFound';
 
@@ -21,6 +22,7 @@ function App() {
             <Routes>
                 <Route element={<PublicLayout />}>
                     <Route index element={<Home />} />
+                    <Route path="projects" element={<ProjectsIndex />} />
                     <Route path="projects/:slug" element={<ProjectDetail />} />
                     <Route path="*" element={<NotFound />} />
                 </Route>

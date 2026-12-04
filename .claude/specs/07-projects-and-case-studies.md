@@ -57,4 +57,4 @@ Present projects as case studies: an index of published projects and a detail pa
 4. Keyboard: cards are focusable and the link is the card's accessible name.
 
 ## Status
-Not started
+Done

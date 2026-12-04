@@ -1,125 +1,64 @@
-import { useState, useEffect } from 'react';
-import { getProjects } from '../services/api';
-import VideoModal from './VideoModel';
-import { FolderGit2, ExternalLink, PlayCircle, Loader } from 'lucide-react';
-import { FiGithub } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { Eyebrow, Heading, Section } from './ui';
+import ErrorState from './ErrorState';
+import ProjectCard, { ProjectCardSkeleton } from './ProjectCard';
+import { useProjects } from '../services/queries';
+import { featuredFirst } from '../lib/projects';
 
+const HOME_LIMIT = 4;
 
+/** Home page section: featured projects first, up to four cards, then a link to /projects. */
 const Projects = () => {
-    const [selectedVideo, setSelectedVideo] = useState(null);
-    const [projects, setProjects] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    useEffect(() => {
-        const fetchProjects = async () => {
-            try {
-                const data = await getProjects();
-                setProjects(data);
-                setLoading(false);
-            } catch (err) {
-                console.error("API Error:", err);
-                setError("Failed to load projects.");
-                setLoading(false);
-            }
-        };
-        fetchProjects();
-    }, []);
+    const { data, error, loading, retry } = useProjects();
+    const projects = featuredFirst(data || []).slice(0, HOME_LIMIT);
+    const total = data?.length ?? 0;
 
     return (
-        <section id="projects" className="scroll-mt-16 bg-bg px-5 py-16 sm:px-6 md:py-20">
-            <div className="max-w-6xl mx-auto">
-
-                {/* Section Header */}
-                <div className="mb-9 flex items-center gap-3 md:mb-10">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent/10"><FolderGit2 className="text-accent" size={20} /></div>
-                    <div>
-                        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Selected work</p>
-                        <h2 className="text-2xl font-bold tracking-tight text-text md:text-3xl">Featured Case Studies</h2>
-                    </div>
+        <Section id="projects" bordered aria-labelledby="projects-heading" aria-busy={(!data && loading) || undefined}>
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <Eyebrow>Selected work</Eyebrow>
+                    <Heading id="projects-heading" size="h2" className="mt-3">
+                        Case studies
+                    </Heading>
                 </div>
-
-                {loading && <div className="flex justify-center text-accent"><Loader className="animate-spin" size={40} /></div>}
-                {error && <div className="text-danger bg-danger/10 p-4 rounded-lg">{error}</div>}
-
-                {/* Projects Grid */}
-                {!loading && !error && (
-                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                        {projects.map((project) => (
-                            <div
-                                key={project.id}
-                                className="group flex h-full flex-col rounded-2xl border border-line bg-surface/70 p-6 transition-colors duration-(--duration-base) ease-standard hover:border-accent/40 md:p-7"
-                            >
-                                {/* Project Title & Status */}
-                                <div className="flex justify-between items-start mb-4">
-                                    <h3 className="text-2xl font-bold text-text group-hover:text-accent transition-colors">
-                                        {project.title}
-                                    </h3>
-                                    {project.is_featured && (
-                                        <span className="bg-accent/10 text-accent border border-accent/20 text-xs px-3 py-1 rounded-full font-medium">
-                                            Featured
-                                        </span>
-                                    )}
-                                </div>
-
-                                {/* Short Description */}
-                                <p className="text-muted mb-6 text-sm leading-relaxed">
-                                    {project.description}
-                                </p>
-
-                                {/* Tech Stack Tags */}
-                                <div className="flex flex-wrap gap-2 mb-6">
-                                    {project.tech_stack.map((tech, index) => (
-                                        <span key={index} className="bg-bg text-text text-xs px-3 py-1.5 rounded-md border border-line">
-                                            {tech}
-                                        </span>
-                                    ))}
-                                </div>
-
-                                {/* Case Study Snippet (Pre-formatted text so line breaks work) */}
-                                <div className="bg-bg/50 rounded-xl p-4 border border-line mb-8 flex-grow">
-                                    <h4 className="text-sm font-semibold text-text mb-2">Case Study Insight:</h4>
-                                    <p className="text-muted text-sm whitespace-pre-line leading-relaxed">
-                                        {project.case_study}
-                                    </p>
-                                </div>
-
-                                {/* Links (GitHub, Demo, Live) */}
-                                <div className="flex items-center gap-4 mt-auto pt-4 border-t border-line">
-                                    {project.github_url && (
-                                        <a href={project.github_url} target="_blank" rel="noreferrer" className="text-muted hover:text-text flex items-center gap-2 text-sm font-medium transition-colors">
-                                            <FiGithub size={18} /> Code
-                                        </a>
-                                    )}
-
-                                    {project.demo_video_url && (
-                                        <button
-                                            onClick={() => setSelectedVideo({ url: project.demo_video_url, title: project.title })}
-                                            className="text-muted hover:text-accent flex items-center gap-2 text-sm font-medium transition-colors"
-                                        >
-                                            <PlayCircle size={18} /> Watch Demo
-                                        </button>
-                                    )}
-                                    {project.live_url && (
-                                        <a href={project.live_url} target="_blank" rel="noreferrer" className="text-muted hover:text-accent flex items-center gap-2 text-sm font-medium transition-colors">
-                                            <ExternalLink size={18} /> Live App
-                                        </a>
-                                    )}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                {total > 0 && (
+                    <Link
+                        to="/projects"
+                        className="inline-flex items-center gap-2 font-medium text-accent underline-offset-4 hover:underline"
+                    >
+                        All projects{total > HOME_LIMIT ? ` (${total})` : ''}
+                        <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
                 )}
-                {/* Global Video Modal */}
-                <VideoModal
-                    isOpen={!!selectedVideo}
-                    onClose={() => setSelectedVideo(null)}
-                    videoUrl={selectedVideo?.url}
-                    title={selectedVideo?.title}
-                />
-
             </div>
-        </section>
+
+            {!data && error ? (
+                <ErrorState
+                    title="Could not load projects"
+                    message="The projects service did not respond. Try again in a moment."
+                    onRetry={retry}
+                    retrying={loading}
+                />
+            ) : !data ? (
+                <div className="grid gap-6 md:grid-cols-2">
+                    {Array.from({ length: HOME_LIMIT }, (_, i) => (
+                        <ProjectCardSkeleton key={i} />
+                    ))}
+                </div>
+            ) : projects.length === 0 ? (
+                <p className="text-muted">Case studies are on their way.</p>
+            ) : (
+                <ul className="grid gap-6 md:grid-cols-2">
+                    {projects.map((project) => (
+                        <li key={project.id} className="animate-enter">
+                            <ProjectCard project={project} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </Section>
     );
 };
 

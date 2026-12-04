@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import VideoEmbed from './VideoEmbed';
 
 const VideoModal = ({ isOpen, onClose, videoUrl, title }) => {
     // Close the modal when the Escape key is pressed
@@ -19,9 +20,6 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title }) => {
 
     if (!isOpen || !videoUrl) return null;
 
-    // Check whether the video is a YouTube embed, Loom video, or direct MP4 file
-    const isDirectVideo = videoUrl.endsWith('.mp4') || videoUrl.endsWith('.webm');
-
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
 
@@ -36,32 +34,17 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title }) => {
                         Demo: {title}
                     </h3>
                     <button
+                        type="button"
                         onClick={onClose}
+                        aria-label="Close video"
                         className="p-1 rounded-lg text-muted hover:text-text hover:bg-line transition-colors"
                     >
-                        <X size={20} />
+                        <X size={20} aria-hidden="true" />
                     </button>
                 </div>
 
-                {/* Video Player Container (16:9 Aspect Ratio) */}
-                <div className="relative w-full aspect-video bg-black">
-                    {isDirectVideo ? (
-                        <video
-                            src={videoUrl}
-                            controls
-                            autoPlay
-                            className="w-full h-full object-contain"
-                        />
-                    ) : (
-                        <iframe
-                            src={videoUrl}
-                            title={title}
-                            className="w-full h-full border-0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                        />
-                    )}
-                </div>
+                {/* Player: only allowlisted hosts are embedded (see VideoEmbed). */}
+                <VideoEmbed url={videoUrl} title={title} autoPlay />
 
             </div>
         </div>
