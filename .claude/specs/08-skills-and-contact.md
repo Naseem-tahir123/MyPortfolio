@@ -51,4 +51,4 @@ Present skills grouped by category in an editorial layout, and give visitors a c
 4. Vitest: Skills grouping function with unsorted input.
 
 ## Status
-Not started
+Done

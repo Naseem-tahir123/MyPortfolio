@@ -26,9 +26,9 @@ export const getProfile = async (signal) => {
     return response.data;
 };
 
-// Function to fetch skills
-export const getSkills = async () => {
-    const response = await api.get('/skills');
+// Published skills in sort_order.
+export const getSkills = async (signal) => {
+    const response = await api.get('/skills', { signal });
     return response.data;
 };
 
