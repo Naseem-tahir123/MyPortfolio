@@ -59,4 +59,4 @@ Text comes from `profile.headline` and `profile.tagline`. The seed (spec 02) use
 5. Vitest smoke test (spec 14): renders `Hero` with mocked profile.
 
 ## Status
-Not started
+Implemented. Routes: `/` and `/projects/:slug` (placeholder until spec 07) under `PublicLayout`, a `*` 404 page, and `/admin/*` under a lazy-loaded placeholder `AdminLayout`. Profile data comes from `useProfile()` (`services/queries.js` over `hooks/useApi.js`): one shared request for Navbar, Hero, About and Footer, cached in memory, aborted when the last reader unmounts (deferred one tick so StrictMode does not send a second request). Only the Hero shows `ErrorState`, to avoid repeated alerts; the other sections keep their skeletons until retry succeeds. The profile has no education field, so the About facts are role, location and availability. Hero eyebrow: "Available for new work" when `available_for_work` is true, otherwise name and location. Navbar links follow page order (About, Skills, Projects, Contact). The Vitest smoke test waits for spec 14. Still to verify manually: keyboard walk-through, backend-down retry, layout shift on load.

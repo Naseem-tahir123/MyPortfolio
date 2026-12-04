@@ -1,53 +1,92 @@
-import { Terminal, ArrowRight, Bot } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { Button, Container, Eyebrow, Heading, Skeleton } from './ui';
+import ErrorState from './ErrorState';
+import { useProfile } from '../services/queries';
+
+// The shell keeps one height for loading, error and loaded states so content
+// arriving does not shift the page. 4rem = sticky navbar height.
+const Shell = ({ children, busy = false }) => (
+    <section aria-labelledby="hero-heading" aria-busy={busy || undefined} className="flex min-h-[calc(100svh-4rem)] items-center py-16">
+        <Container>
+            <div className="max-w-4xl">{children}</div>
+        </Container>
+    </section>
+);
+
+const HeroSkeleton = () => (
+    <div aria-hidden="true">
+        <Skeleton className="h-4 w-44" />
+        <div className="mt-6 space-y-3">
+            <Skeleton className="h-[clamp(2.75rem,6vw,5.5rem)] w-full max-w-3xl" />
+            <Skeleton className="h-[clamp(2.75rem,6vw,5.5rem)] w-3/4 max-w-2xl" />
+        </div>
+        <div className="mt-8 max-w-2xl space-y-2.5">
+            <Skeleton className="h-5 w-full" />
+            <Skeleton className="h-5 w-5/6" />
+        </div>
+        <div className="mt-10 flex flex-wrap gap-3">
+            <Skeleton className="h-12 w-40 rounded-md" />
+            <Skeleton className="h-12 w-40 rounded-md" />
+        </div>
+    </div>
+);
 
 const Hero = () => {
+    const { data: profile, error, retry } = useProfile();
+
+    if (!profile && error) {
+        return (
+            <Shell>
+                <span id="hero-heading" className="sr-only">Introduction</span>
+                <ErrorState
+                    title="Could not load this page"
+                    message="The profile service did not respond. Try again in a moment."
+                    onRetry={retry}
+                />
+            </Shell>
+        );
+    }
+
+    if (!profile) {
+        return (
+            <Shell busy>
+                <span id="hero-heading" className="sr-only">Loading introduction</span>
+                <HeroSkeleton />
+            </Shell>
+        );
+    }
+
     return (
-        <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 pb-12 pt-24 sm:px-6">
-            <div className="relative mx-auto max-w-4xl space-y-7 text-center md:space-y-8">
+        <Shell>
+            <div className="animate-enter">
+                <Eyebrow className="flex items-center gap-2">
+                    {profile.available_for_work ? (
+                        <>
+                            <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+                            Available for new work
+                        </>
+                    ) : (
+                        <span className="text-muted">{profile.name} · {profile.location}</span>
+                    )}
+                </Eyebrow>
 
-                {/* Availability / Status Badge */}
-                <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-text shadow-sm">
-                    <span className="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
-                    Building Production-Ready AI Systems
+                <Heading id="hero-heading" size="display" className="mt-6">
+                    {profile.headline}
+                </Heading>
+
+                <p className="mt-8 max-w-2xl text-lg text-muted sm:text-xl">{profile.tagline}</p>
+
+                <div className="mt-10 flex flex-wrap gap-3">
+                    <Button href="#projects" size="lg">
+                        View projects
+                        <ArrowRight size={18} aria-hidden="true" />
+                    </Button>
+                    <Button href="#about" size="lg" variant="secondary">
+                        Read about me
+                    </Button>
                 </div>
-
-                {/* Main Headline */}
-                <h1 className="text-4xl font-extrabold tracking-[-0.045em] text-text sm:text-5xl md:text-7xl">
-                    Hi, I'm <span className="text-accent">Naseem Tahir</span>
-                </h1>
-
-                {/* Value Proposition (Positioning from Phase 1) */}
-                <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted sm:text-xl md:text-2xl">
-                    Applied AI Engineer specializing in <span className="text-text font-semibold">LLMs, Hybrid RAG</span>, and secure <span className="text-text font-semibold">FastAPI backends</span>. I turn AI research into real-world software.
-                </p>
-
-                {/* Call To Action Buttons */}
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-                    <a href="#projects" className="flex items-center gap-2 rounded-lg bg-accent px-6 py-3.5 font-bold text-on-accent transition-colors duration-(--duration-fast) ease-standard hover:bg-accent/85 sm:px-7">
-                        <Terminal size={20} />
-                        View Projects
-                    </a>
-
-                    <button className="flex items-center gap-2 rounded-lg border border-line bg-surface/70 px-6 py-3.5 font-semibold text-text transition-colors duration-(--duration-fast) ease-standard hover:border-accent/50 hover:bg-surface sm:px-7">
-                        <Bot size={20} className="text-accent" />
-                        Chat with my Resume
-                    </button>
-                </div>
-
-                {/* Small Tech Stack indicator */}
-                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-8 text-xs font-medium text-muted sm:pt-10 sm:text-sm">
-                    <p>Powered by:</p>
-                    <div className="flex gap-4">
-                        <span>FastAPI</span>
-                        <span>•</span>
-                        <span>PostgreSQL (pgvector)</span>
-                        <span>•</span>
-                        <span>React</span>
-                    </div>
-                </div>
-
             </div>
-        </section>
+        </Shell>
     );
 };
 

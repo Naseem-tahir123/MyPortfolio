@@ -1,104 +1,138 @@
-import { useState } from 'react';
-import { Terminal, Menu, X } from 'lucide-react';
-import { FiGithub, FiLinkedin } from 'react-icons/fi';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import NavAnchor from './NavAnchor';
+import { Container, Skeleton } from './ui';
+import { useProfile } from '../services/queries';
+
+export const NAV_LINKS = [
+    { id: 'about', label: 'About' },
+    { id: 'skills', label: 'Skills' },
+    { id: 'projects', label: 'Projects' },
+    { id: 'contact', label: 'Contact' },
+];
+
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const Wordmark = () => {
+    const { data: profile, loading } = useProfile();
+    if (loading && !profile) return <Skeleton className="h-6 w-36" />;
+    return (
+        <Link to="/" className="font-display text-xl font-semibold tracking-tight text-text hover:text-accent">
+            {profile?.name || 'Portfolio'}
+        </Link>
+    );
+};
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
+    const buttonRef = useRef(null);
+    const panelRef = useRef(null);
+    const location = useLocation();
+
+    // Close the menu whenever the route or hash changes.
+    useEffect(() => {
+        setIsOpen(false);
+    }, [location.pathname, location.hash]);
+
+    useEffect(() => {
+        if (!isOpen) return undefined;
+
+        // Move focus into the menu when it opens.
+        panelRef.current?.querySelector(FOCUSABLE)?.focus();
+
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                setIsOpen(false);
+                buttonRef.current?.focus();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+
+            // Trap focus between the menu button and the links in the panel.
+            const items = [buttonRef.current, ...(panelRef.current?.querySelectorAll(FOCUSABLE) ?? [])].filter(Boolean);
+            const first = items[0];
+            const last = items[items.length - 1];
+            const index = items.indexOf(document.activeElement);
+
+            if (event.shiftKey && (index <= 0)) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (index === -1 || index === items.length - 1)) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+
+        // Close if the viewport grows past the mobile breakpoint.
+        const mq = window.matchMedia?.('(min-width: 768px)');
+        const onBreakpoint = (e) => e.matches && setIsOpen(false);
+
+        document.addEventListener('keydown', onKeyDown);
+        mq?.addEventListener('change', onBreakpoint);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            mq?.removeEventListener('change', onBreakpoint);
+        };
+    }, [isOpen]);
+
+    const linkClass = 'text-muted transition-colors duration-(--duration-fast) ease-standard hover:text-text';
 
     return (
-        <header className="fixed top-0 left-0 w-full z-50 border-b border-line bg-bg/80 backdrop-blur-xl">
-            <div className="max-w-6xl mx-auto px-5 sm:px-6 h-[72px] flex items-center justify-between">
+        <header className="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-xl">
+            <Container className="flex h-16 items-center justify-between gap-6">
+                <Wordmark />
 
-                {/* Brand Logo */}
-                <a href="#" aria-label="Back to top" className="group flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-accent transition-all hover:border-accent/40 hover:bg-accent/10">
-                    <Terminal size={19} strokeWidth={2.25} />
-                </a>
-
-                {/* Desktop Navigation Links */}
-                <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-muted">
-                    <a href="#skills" className="transition-colors hover:text-text">Skills</a>
-                    <a href="#projects" className="transition-colors hover:text-text">Case Studies</a>
-                    <a href="#contact" className="transition-colors hover:text-text">Contact</a>
+                <nav aria-label="Primary" className="hidden md:block">
+                    <ul className="flex items-center gap-8 text-sm font-medium">
+                        {NAV_LINKS.map((link) => (
+                            <li key={link.id}>
+                                <NavAnchor to={link.id} className={linkClass}>{link.label}</NavAnchor>
+                            </li>
+                        ))}
+                    </ul>
                 </nav>
 
-                {/* Social / Action Links (Desktop) */}
-                <div className="hidden md:flex items-center gap-3">
+                <div className="flex items-center gap-1">
                     <ThemeToggle />
-                    <a
-                        href="https://github.com/Naseem-tahir123"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-muted hover:text-text transition-colors"
-                        title="GitHub"
+                    <button
+                        ref={buttonRef}
+                        type="button"
+                        onClick={() => setIsOpen((open) => !open)}
+                        aria-expanded={isOpen}
+                        aria-controls="mobile-menu"
+                        aria-label={isOpen ? 'Close menu' : 'Open menu'}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted transition-colors duration-(--duration-fast) ease-standard hover:bg-line/60 hover:text-text md:hidden"
                     >
-                        <FiGithub size={20} />
-                    </a>
-                    <a
-                        href="https://linkedin.com/in/naseem-tahir-balti"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-muted hover:text-text transition-colors"
-                        title="LinkedIn"
-                    >
-                        <FiLinkedin size={20} />
-                    </a>
-                    <div className="ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-[11px] font-bold tracking-wide text-accent" title="Naseem Tahir" aria-label="Naseem Tahir">
-                        NT
-                    </div>
-                    <a
-                        href="mailto:naseemtahir507@gmail.com"
-                        className="ml-1 rounded-lg border border-accent/30 bg-accent/10 px-4 py-2 text-xs font-semibold text-accent transition-all duration-(--duration-fast) ease-standard hover:bg-accent hover:text-on-accent"
-                    >
-                        Get In Touch
-                    </a>
-                </div>
-
-                {/* Mobile Hamburger Button */}
-                <div className="flex items-center gap-3 md:hidden">
-                    <ThemeToggle />
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-[10px] font-bold tracking-wide text-accent" aria-label="Naseem Tahir">NT</div>
-                    <button onClick={() => setIsOpen(!isOpen)} className="text-muted transition-colors hover:text-text" aria-label="Toggle navigation">
-                        {isOpen ? <X size={22} /> : <Menu size={22} />}
+                        {isOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
                     </button>
                 </div>
+            </Container>
 
+            <div
+                id="mobile-menu"
+                ref={panelRef}
+                hidden={!isOpen}
+                className="border-t border-line bg-bg md:hidden"
+            >
+                <nav aria-label="Mobile">
+                    <Container as="ul" className="flex flex-col py-3">
+                        {NAV_LINKS.map((link) => (
+                            <li key={link.id}>
+                                <NavAnchor
+                                    to={link.id}
+                                    onClick={() => setIsOpen(false)}
+                                    className="block py-3 text-base font-medium text-text hover:text-accent"
+                                >
+                                    {link.label}
+                                </NavAnchor>
+                            </li>
+                        ))}
+                    </Container>
+                </nav>
             </div>
-
-            {/* Mobile Menu Dropdown */}
-            {isOpen && (
-                <div className="md:hidden border-b border-line bg-bg/95 px-6 py-5 space-y-4 backdrop-blur-xl">
-                    <a
-                        href="#skills"
-                        onClick={() => setIsOpen(false)}
-                        className="block text-text hover:text-accent font-medium"
-                    >
-                        Skills
-                    </a>
-                    <a
-                        href="#projects"
-                        onClick={() => setIsOpen(false)}
-                        className="block text-text hover:text-accent font-medium"
-                    >
-                        Case Studies
-                    </a>
-                    <a
-                        href="#contact"
-                        onClick={() => setIsOpen(false)}
-                        className="block text-text hover:text-accent font-medium"
-                    >
-                        Contact
-                    </a>
-                    <div className="pt-3 border-t border-line flex gap-4">
-                        <a href="https://github.com/Naseem-tahir123" target="_blank" rel="noreferrer" className="text-muted hover:text-text">
-                            <FiGithub size={20} />
-                        </a>
-                        <a href="https://linkedin.com/in/naseem-tahir-balti" target="_blank" rel="noreferrer" className="text-muted hover:text-text">
-                            <FiLinkedin size={20} />
-                        </a>
-                    </div>
-                </div>
-            )}
         </header>
     );
 };

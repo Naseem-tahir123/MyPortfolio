@@ -19,6 +19,13 @@ const api = axios.create({
     baseURL: resolvedBaseUrl,
 });
 
+// Public profile singleton (name, headline, about, contact links).
+// `signal` is an AbortSignal so callers can cancel on unmount.
+export const getProfile = async (signal) => {
+    const response = await api.get('/profile', { signal });
+    return response.data;
+};
+
 // Function to fetch skills
 export const getSkills = async () => {
     const response = await api.get('/skills');
