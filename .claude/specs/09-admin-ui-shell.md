@@ -59,4 +59,4 @@ Provide the `/admin` application shell: login page, protected routes, a sidebar 
 4. Check that the admin bundle is not pulled into the public route (lazy import, verified in build output).
 
 ## Status
-Not started
+Done

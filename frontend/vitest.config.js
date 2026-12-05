@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
-// Pure helper tests run in Node. Spec 14 switches to jsdom when component tests land.
+// Tests run in Node by default. Component/DOM tests opt in with a
+// `// @vitest-environment jsdom` comment at the top of the file.
 export default defineConfig({
     test: {
         environment: 'node',
