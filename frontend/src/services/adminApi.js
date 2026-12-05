@@ -98,4 +98,42 @@ export const getAdminSkills = async (signal) => {
     return response.data;
 };
 
+// --- Projects -----------------------------------------------------------------
+
+/** 201 → the created project. A draft unless `status: 'published'` is sent. */
+export const createProject = async (data) => (await adminApi.post('/admin/projects', data)).data;
+
+/** Partial update: only the fields in `data` change. */
+export const updateProject = async (id, data) => (await adminApi.patch(`/admin/projects/${id}`, data)).data;
+
+export const deleteProject = async (id) => {
+    await adminApi.delete(`/admin/projects/${id}`);
+};
+
+/** Full ordered id list; the server sets sort_order = index. */
+export const reorderProjects = async (ids) => {
+    await adminApi.post('/admin/projects/reorder', { ids });
+};
+
+// --- Skills -------------------------------------------------------------------
+
+export const createSkill = async (data) => (await adminApi.post('/admin/skills', data)).data;
+
+export const updateSkill = async (id, data) => (await adminApi.patch(`/admin/skills/${id}`, data)).data;
+
+export const deleteSkill = async (id) => {
+    await adminApi.delete(`/admin/skills/${id}`);
+};
+
+export const reorderSkills = async (ids) => {
+    await adminApi.post('/admin/skills/reorder', { ids });
+};
+
+// --- Profile ------------------------------------------------------------------
+
+export const getAdminProfile = async (signal) => (await adminApi.get('/admin/profile', { signal })).data;
+
+/** Fields left out keep their value. */
+export const updateProfile = async (data) => (await adminApi.put('/admin/profile', data)).data;
+
 export default adminApi;

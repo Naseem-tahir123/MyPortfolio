@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { createBrowserRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import Home from './pages/Home';
 import ProjectsIndex from './pages/ProjectsIndex';
@@ -17,46 +17,56 @@ const RequireAuth = adminPart('RequireAuth');
 const AdminLayout = adminPart('AdminLayout');
 const Dashboard = adminPart('Dashboard');
 const ComingSoon = adminPart('ComingSoon');
+const ProjectsList = adminPart('ProjectsList');
+const ProjectEditor = adminPart('ProjectEditor');
+const SkillsList = adminPart('SkillsList');
+const ProfileEditor = adminPart('ProfileEditor');
+
+// A data router (not <BrowserRouter>) so admin editors can block navigation with
+// unsaved changes (useBlocker).
+export const routes = createRoutesFromElements(
+    <>
+        <Route element={<PublicLayout />}>
+            <Route index element={<Home />} />
+            <Route path="projects" element={<ProjectsIndex />} />
+            <Route path="projects/:slug" element={<ProjectDetail />} />
+            <Route path="*" element={<NotFound />} />
+        </Route>
+
+        <Route
+            path="admin"
+            element={
+                <Suspense fallback={null}>
+                    <AdminRoot />
+                </Suspense>
+            }
+        >
+            {/* Public: the only admin route outside the guard. */}
+            <Route path="login" element={<LoginPage />} />
+
+            <Route
+                element={
+                    <RequireAuth>
+                        <AdminLayout />
+                    </RequireAuth>
+                }
+            >
+                <Route index element={<Dashboard />} />
+                <Route path="projects" element={<ProjectsList />} />
+                <Route path="projects/new" element={<ProjectEditor />} />
+                <Route path="projects/:id" element={<ProjectEditor />} />
+                <Route path="skills" element={<SkillsList />} />
+                <Route path="profile" element={<ProfileEditor />} />
+                <Route path="*" element={<ComingSoon title="Page not found" message="This admin page does not exist." />} />
+            </Route>
+        </Route>
+    </>
+);
+
+const router = createBrowserRouter(routes);
 
 function App() {
-    return (
-        <Router>
-            <Routes>
-                <Route element={<PublicLayout />}>
-                    <Route index element={<Home />} />
-                    <Route path="projects" element={<ProjectsIndex />} />
-                    <Route path="projects/:slug" element={<ProjectDetail />} />
-                    <Route path="*" element={<NotFound />} />
-                </Route>
-
-                <Route
-                    path="admin"
-                    element={
-                        <Suspense fallback={null}>
-                            <AdminRoot />
-                        </Suspense>
-                    }
-                >
-                    {/* Public: the only admin route outside the guard. */}
-                    <Route path="login" element={<LoginPage />} />
-
-                    <Route
-                        element={
-                            <RequireAuth>
-                                <AdminLayout />
-                            </RequireAuth>
-                        }
-                    >
-                        <Route index element={<Dashboard />} />
-                        <Route path="projects" element={<ComingSoon title="Projects" />} />
-                        <Route path="skills" element={<ComingSoon title="Skills" />} />
-                        <Route path="profile" element={<ComingSoon title="Profile" />} />
-                        <Route path="*" element={<ComingSoon title="Page not found" message="This admin page does not exist." />} />
-                    </Route>
-                </Route>
-            </Routes>
-        </Router>
-    );
+    return <RouterProvider router={router} />;
 }
 
 export default App;

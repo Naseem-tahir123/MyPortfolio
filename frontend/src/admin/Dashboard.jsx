@@ -5,6 +5,13 @@ import { useApi } from '../hooks/useApi';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { getAdminProjects, getAdminSkills } from '../services/adminApi';
 
+const SECTIONS = [
+    { to: '/admin/projects', title: 'Projects', text: 'Add, edit, publish, reorder and delete case studies.' },
+    { to: '/admin/projects/new', title: 'New project', text: 'Start a draft from the case-study template.' },
+    { to: '/admin/skills', title: 'Skills', text: 'Group skills by category, mark core strengths, set the order.' },
+    { to: '/admin/profile', title: 'Profile', text: 'Headline, about text, contact links, resume and availability.' },
+];
+
 const countDrafts = (items) => (items || []).filter((item) => item.status === 'draft').length;
 
 const Stat = ({ label, value, loading, to }) => {
@@ -56,6 +63,23 @@ const Dashboard = () => {
                     <Stat label="Drafts" value={countDrafts(projects.data) + countDrafts(skills.data)} loading={loading} />
                 </div>
             )}
+
+            <h2 className="mt-10 font-display text-h3 font-semibold">Manage content</h2>
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                {SECTIONS.map(({ to, title, text }) => (
+                    <li key={to}>
+                        <Card
+                            as={Link}
+                            to={to}
+                            interactive
+                            className="block h-full p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:p-6"
+                        >
+                            <span className="font-medium">{title}</span>
+                            <span className="mt-1 block text-sm text-muted">{text}</span>
+                        </Card>
+                    </li>
+                ))}
+            </ul>
         </>
     );
 };

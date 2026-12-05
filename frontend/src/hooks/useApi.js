@@ -68,6 +68,26 @@ export const invalidate = (key) => {
     }
 };
 
+/** Drop every cached key that matches `predicate` (e.g. all `project:<slug>` entries). */
+export const invalidateWhere = (predicate) => {
+    [...entries.keys()].filter(predicate).forEach(invalidate);
+};
+
+/** Current cached data for `key`, or undefined when it has not loaded. */
+export const getQueryData = (key) => entries.get(key)?.state.data;
+
+/**
+ * Replace a cached value without a request (optimistic updates after a write).
+ * `updater` gets the current data and returns the next. Does nothing for a key
+ * that has never been fetched.
+ */
+export const setQueryData = (key, updater) => {
+    const entry = entries.get(key);
+    if (!entry || entry.state.data === undefined) return;
+    const data = typeof updater === 'function' ? updater(entry.state.data) : updater;
+    setState(entry, { ...entry.state, data, error: null });
+};
+
 /**
  * @param {string} key      cache key, e.g. "profile"
  * @param {(signal: AbortSignal) => Promise<any>} fetcher

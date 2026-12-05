@@ -5,7 +5,9 @@ import SkipLink from '../components/SkipLink';
 import ThemeToggle from '../components/ThemeToggle';
 import { Button, cx } from '../components/ui';
 import { useAuth } from '../hooks/useAuth';
+import Toaster from './components/Toaster';
 import { LOGIN_PATH } from './redirect';
+import { clearToasts } from './toast';
 
 const NAV = [
     { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -34,6 +36,7 @@ const AdminLayout = () => {
     const onLogout = async () => {
         setSigningOut(true);
         await signOut(); // clears local state even if the request fails
+        clearToasts();
         navigate(LOGIN_PATH, { replace: true });
     };
 
@@ -80,6 +83,7 @@ const AdminLayout = () => {
                     <Outlet />
                 </main>
             </div>
+            <Toaster />
         </div>
     );
 };

@@ -58,4 +58,4 @@ Let Naseem add, edit, reorder, publish, and delete projects and skills, and edit
 4. Lighthouse on `/admin/projects` is not required; check no console errors.
 
 ## Status
-Not started
+In progress: code complete. Vitest green (TagInput, useUnsavedChanges, ProjectEditor slug/422/publish, form helpers). Create → publish → edit → reorder → delete, skills and profile verified over HTTP through the Vite proxy against a throwaway SQLite backend (29/29). Still to do: a manual pass in a real browser (keyboard, dialog focus, unsaved-changes prompt, console errors). Note: `App.jsx` now uses `createBrowserRouter` because `useBlocker` needs a data router.

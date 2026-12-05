@@ -14,7 +14,7 @@ const INITIAL = { status: 'idle', admin: null, error: null };
 
 // Admin queries cached by useApi. Dropped on sign-in so a new session never sees
 // data cached under a previous one.
-export const ADMIN_QUERY_KEYS = ['admin:projects', 'admin:skills'];
+export const ADMIN_QUERY_KEYS = ['admin:projects', 'admin:skills', 'admin:profile'];
 
 let state = INITIAL;
 let pending = null;
