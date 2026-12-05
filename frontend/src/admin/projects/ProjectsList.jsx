@@ -17,8 +17,14 @@ import { toastError, toastSuccess } from '../toast';
 
 export const PROJECTS_KEY = 'admin:projects';
 
-const linkButton =
-    'inline-flex min-h-10 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-sm font-medium hover:border-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+// Layout only. Colors live in the variants below and are never stacked on one
+// element: Tailwind resolves two utilities for the same property by stylesheet
+// order, not class order, so `bg-surface bg-accent` would not give bg-accent.
+const buttonBase =
+    'inline-flex min-h-10 items-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+const linkButton = `${buttonBase} border-line bg-surface text-text hover:border-text`;
+const primaryButton = `${buttonBase} border-accent bg-accent text-on-accent hover:bg-accent/85`;
+const dangerButton = `${buttonBase} border-line bg-surface text-danger hover:border-danger`;
 
 /** All projects (drafts included) with reorder, edit, view and delete. */
 const ProjectsList = () => {
@@ -90,7 +96,7 @@ const ProjectsList = () => {
                 <Heading size="h2" as="h1" ref={headingRef} tabIndex={-1} className="focus:outline-none">
                     Projects
                 </Heading>
-                <Link to="/admin/projects/new" className={`${linkButton} border-accent bg-accent text-on-accent hover:border-accent hover:bg-accent/85`}>
+                <Link to="/admin/projects/new" className={primaryButton}>
                     <Plus size={16} aria-hidden="true" />
                     New project
                 </Link>
@@ -178,7 +184,7 @@ const ProjectsList = () => {
                                     )}
                                     <button
                                         type="button"
-                                        className={`${linkButton} text-danger hover:border-danger`}
+                                        className={dangerButton}
                                         onClick={() => setPendingDelete(project)}
                                         aria-label={`Delete ${project.title}`}
                                     >
