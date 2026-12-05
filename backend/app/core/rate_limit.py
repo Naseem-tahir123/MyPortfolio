@@ -51,3 +51,23 @@ class SlidingWindowLimiter:
 
 # 5 failed admin logins per IP per 15 minutes.
 login_limiter = SlidingWindowLimiter(max_events=5, window_seconds=15 * 60)
+
+# Public /chat endpoint: 10 requests per IP per hour and 50 per IP per day.
+chat_hourly_limiter = SlidingWindowLimiter(max_events=10, window_seconds=60 * 60)
+chat_daily_limiter = SlidingWindowLimiter(max_events=50, window_seconds=24 * 60 * 60)
+CHAT_LIMITERS = (chat_hourly_limiter, chat_daily_limiter)
+
+
+def check_and_hit(limiters: tuple[SlidingWindowLimiter, ...], key: str) -> int | None:
+    """Record one event on every limiter, unless any of them is full.
+
+    Returns the Retry-After seconds (the longest wait among full limiters)
+    when blocked, otherwise None. Blocked requests are not recorded, so
+    retrying while limited does not extend the wait.
+    """
+    waits = [w for w in (lim.retry_after(key) for lim in limiters) if w is not None]
+    if waits:
+        return max(waits)
+    for lim in limiters:
+        lim.hit(key)
+    return None

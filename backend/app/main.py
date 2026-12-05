@@ -26,6 +26,8 @@ app.add_middleware(
     allow_credentials = True,
     allow_methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers = ["Content-Type", "X-CSRF-Token"],
+    # Lets the chat widget read the wait time on a 429.
+    expose_headers = ["Retry-After"],
 )
 
 # Include the routes in the FastAPI application

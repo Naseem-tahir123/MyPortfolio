@@ -26,6 +26,11 @@ def get_db() -> Generator:
         db.close()
 
 
+def client_ip(request: Request) -> str:
+    """Rate-limit key. See app/core/rate_limit.py for the reverse-proxy caveat."""
+    return request.client.host if request.client else "unknown"
+
+
 def _unauthorized() -> APIError:
     return APIError(status.HTTP_401_UNAUTHORIZED, "Not authenticated", "not_authenticated")
 

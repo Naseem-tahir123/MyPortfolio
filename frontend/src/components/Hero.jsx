@@ -1,7 +1,8 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button, Container, Eyebrow, Heading, Skeleton } from './ui';
 import ErrorState from './ErrorState';
 import { useProfile } from '../services/queries';
+import { useChat } from '../context/ChatContext';
 
 // The shell keeps one height for loading, error and loaded states so content
 // arriving does not shift the page. 4rem = sticky navbar height.
@@ -33,6 +34,7 @@ const HeroSkeleton = () => (
 
 const Hero = () => {
     const { data: profile, error, retry } = useProfile();
+    const { openChat } = useChat();
 
     if (!profile && error) {
         return (
@@ -83,6 +85,10 @@ const Hero = () => {
                     </Button>
                     <Button href="#about" size="lg" variant="secondary">
                         Read about me
+                    </Button>
+                    <Button size="lg" variant="ghost" onClick={(e) => openChat(e.currentTarget)}>
+                        <Sparkles size={18} aria-hidden="true" />
+                        Ask my AI
                     </Button>
                 </div>
             </div>

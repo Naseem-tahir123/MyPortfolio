@@ -4,6 +4,7 @@ import SkipLink from '../components/SkipLink';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ChatWidget from '../components/ChatWidget';
+import { ChatProvider } from '../context/ChatContext';
 
 /** Scroll to the hash target after client-side navigation (e.g. /projects/x → /#about). */
 const useHashScroll = () => {
@@ -22,15 +23,17 @@ const PublicLayout = () => {
     useHashScroll();
 
     return (
-        <div className="flex min-h-screen flex-col bg-bg">
-            <SkipLink />
-            <Navbar />
-            <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-                <Outlet />
-            </main>
-            <Footer />
-            <ChatWidget />
-        </div>
+        <ChatProvider>
+            <div className="flex min-h-screen flex-col bg-bg">
+                <SkipLink />
+                <Navbar />
+                <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+                    <Outlet />
+                </main>
+                <Footer />
+                <ChatWidget />
+            </div>
+        </ChatProvider>
     );
 };
 

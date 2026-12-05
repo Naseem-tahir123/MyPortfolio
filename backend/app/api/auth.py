@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import ACCESS_COOKIE, CSRF_COOKIE, get_db, require_admin
+from app.api.deps import ACCESS_COOKIE, CSRF_COOKIE, client_ip, get_db, require_admin
 from app.core.config import settings
 from app.core.rate_limit import login_limiter
 from app.core.security import (
@@ -34,13 +34,9 @@ def _cookie_options() -> dict:
     }
 
 
-def _client_ip(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
-
-
 @router.post("/login", response_model=AdminRead)
 def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
-    ip = _client_ip(request)
+    ip = client_ip(request)
     retry_after = login_limiter.retry_after(ip)
     if retry_after is not None:
         raise HTTPException(
