@@ -15,10 +15,32 @@ import axios from 'axios';
 const IDLE = { data: undefined, error: null, loading: true };
 const entries = new Map();
 
+// Requests in flight across all keys. PublicLayout exposes "none pending" as
+// <main data-ready> so the prerender step knows when the page has its data.
+let pending = 0;
+const pendingListeners = new Set();
+const setPending = (delta) => {
+    pending += delta;
+    pendingListeners.forEach((listener) => listener());
+};
+const subscribePending = (listener) => {
+    pendingListeners.add(listener);
+    return () => pendingListeners.delete(listener);
+};
+
+/** True once no useApi request is in flight. */
+export const useAllSettled = () => useSyncExternalStore(subscribePending, () => pending === 0, () => false);
+
+const settle = (entry) => {
+    if (!entry.counted) return;
+    entry.counted = false;
+    setPending(-1);
+};
+
 const getEntry = (key) => {
     let entry = entries.get(key);
     if (!entry) {
-        entry = { state: IDLE, listeners: new Set(), controller: null, abortTimer: null, fetcher: null };
+        entry = { state: IDLE, listeners: new Set(), controller: null, abortTimer: null, fetcher: null, counted: false };
         entries.set(key, entry);
     }
     return entry;
@@ -35,6 +57,10 @@ const startFetch = (entry) => {
     entry.controller?.abort();
     const controller = new AbortController();
     entry.controller = controller;
+    if (!entry.counted) {
+        entry.counted = true;
+        setPending(1);
+    }
     setState(entry, { data: entry.state.data, error: null, loading: true });
 
     Promise.resolve()
@@ -43,11 +69,13 @@ const startFetch = (entry) => {
             (data) => {
                 if (entry.controller !== controller) return;
                 entry.controller = null;
+                settle(entry);
                 setState(entry, { data, error: null, loading: false });
             },
             (error) => {
                 if (entry.controller !== controller || isAbort(error) || controller.signal.aborted) return;
                 entry.controller = null;
+                settle(entry);
                 setState(entry, { data: entry.state.data, error, loading: false });
             }
         );
@@ -64,6 +92,7 @@ export const invalidate = (key) => {
     else {
         entry.controller?.abort();
         entry.controller = null;
+        settle(entry);
         entry.state = IDLE;
     }
 };
@@ -114,6 +143,7 @@ export const useApi = (key, fetcher) => {
                     if (entry.listeners.size > 0) return;
                     entry.controller?.abort();
                     entry.controller = null;
+                    settle(entry);
                     entry.state = { ...entry.state, loading: entry.state.data === undefined };
                 }, 0);
             };

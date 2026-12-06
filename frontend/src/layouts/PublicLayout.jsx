@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ChatWidget from '../components/ChatWidget';
 import { ChatProvider } from '../context/ChatContext';
+import { useAllSettled } from '../hooks/useApi';
 
 /** Scroll to the hash target after client-side navigation (e.g. /projects/x → /#about). */
 const useHashScroll = () => {
@@ -21,13 +22,14 @@ const useHashScroll = () => {
 
 const PublicLayout = () => {
     useHashScroll();
+    const ready = useAllSettled();
 
     return (
         <ChatProvider>
             <div className="flex min-h-screen flex-col bg-bg">
                 <SkipLink />
                 <Navbar />
-                <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+                <main id="main" tabIndex={-1} data-ready={ready ? '' : undefined} className="flex-1 focus:outline-none">
                     <Outlet />
                 </main>
                 <Footer />
