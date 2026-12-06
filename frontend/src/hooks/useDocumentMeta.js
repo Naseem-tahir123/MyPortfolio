@@ -1,42 +1,74 @@
 import { useEffect } from 'react';
+import { DEFAULT_IMAGE, absoluteUrl } from '../lib/seo';
 
-/** Set <meta name={name}> while mounted; restore (or remove) it on unmount. */
-const useMetaTag = (name, content) => {
-    useEffect(() => {
-        if (!content) return undefined;
-        let meta = document.head.querySelector(`meta[name="${name}"]`);
-        const created = !meta;
-        if (created) {
-            meta = document.createElement('meta');
-            meta.name = name;
-            document.head.appendChild(meta);
-        }
-        const previous = meta.getAttribute('content');
-        meta.setAttribute('content', content);
-        return () => {
-            if (created) meta.remove();
-            else meta.setAttribute('content', previous ?? '');
-        };
-    }, [name, content]);
+/** Set an attribute on a head element (found by selector, else created); returns an undo function. */
+const setHead = (tag, selector, attrs) => {
+    let el = document.head.querySelector(selector);
+    const created = !el;
+    if (created) {
+        el = document.createElement(tag);
+        document.head.appendChild(el);
+    }
+    const previous = {};
+    for (const [key, value] of Object.entries(attrs)) {
+        previous[key] = el.getAttribute(key);
+        el.setAttribute(key, value);
+    }
+    return () => {
+        if (created) el.remove();
+        else for (const [key, value] of Object.entries(previous)) value === null ? el.removeAttribute(key) : el.setAttribute(key, value);
+    };
 };
 
 /**
- * Set the page <title>, meta description and meta robots while a route is mounted,
- * and restore the previous values on unmount. Minimal version; spec 12 extends it
- * (OG, canonical). Pass `undefined` to leave a value unchanged (e.g. while loading).
+ * Per-route head management: title, description, robots, canonical, Open Graph,
+ * Twitter card and JSON-LD. Values are restored on unmount. Pass `undefined` to
+ * leave a value unchanged (e.g. while data is loading).
+ *
+ * `path` is the canonical path ("/projects/x"); `image` defaults to the OG image.
  */
-export const useDocumentMeta = ({ title, description, robots } = {}) => {
-    useEffect(() => {
-        if (!title) return undefined;
-        const previous = document.title;
-        document.title = title;
-        return () => {
-            document.title = previous;
-        };
-    }, [title]);
+export const useDocumentMeta = ({ title, description, robots, path, type, image = DEFAULT_IMAGE, jsonLd } = {}) => {
+    const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : '';
 
-    useMetaTag('description', description);
-    useMetaTag('robots', robots);
+    useEffect(() => {
+        const undo = [];
+        const meta = (attr, key, content) => {
+            if (content) undo.push(setHead('meta', `meta[${attr}="${key}"]`, { [attr]: key, content }));
+        };
+
+        if (title) {
+            const previous = document.title;
+            document.title = title;
+            undo.push(() => {
+                document.title = previous;
+            });
+        }
+        const url = path ? absoluteUrl(path) : '';
+        const img = title || description || path ? absoluteUrl(image) : '';
+
+        meta('name', 'description', description);
+        meta('name', 'robots', robots);
+        if (url) undo.push(setHead('link', 'link[rel="canonical"]', { rel: 'canonical', href: url }));
+        meta('property', 'og:title', title);
+        meta('property', 'og:description', description);
+        meta('property', 'og:url', url);
+        meta('property', 'og:type', type);
+        meta('property', 'og:image', img);
+        meta('name', 'twitter:title', title);
+        meta('name', 'twitter:description', description);
+        meta('name', 'twitter:image', img);
+
+        if (jsonLdText) {
+            const script = document.createElement('script');
+            script.type = 'application/ld+json';
+            script.dataset.seo = '';
+            script.textContent = jsonLdText;
+            document.head.appendChild(script);
+            undo.push(() => script.remove());
+        }
+
+        return () => undo.reverse().forEach((fn) => fn());
+    }, [title, description, robots, path, type, image, jsonLdText]);
 };
 
 export default useDocumentMeta;

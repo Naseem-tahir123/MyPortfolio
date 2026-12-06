@@ -10,6 +10,7 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { parseCaseStudy, toBlocks } from '../lib/parseCaseStudy';
 import { isEmbeddable } from '../lib/videoEmbed';
 import { cardDescription, neighbours } from '../lib/projects';
+import { projectMeta } from '../lib/seo';
 
 const SECTIONS = [
     { key: 'problem', label: 'Problem' },
@@ -186,10 +187,7 @@ const ProjectDetail = () => {
     const { data: profile } = useProfile();
     const [videoOpen, setVideoOpen] = useState(false);
 
-    useDocumentMeta({
-        title: project ? `${project.title} · Case study${profile?.name ? ` · ${profile.name}` : ''}` : undefined,
-        description: project ? cardDescription(project) : undefined,
-    });
+    useDocumentMeta(projectMeta(project, profile));
 
     if (isNotFound(error)) return <ProjectNotFound />;
 

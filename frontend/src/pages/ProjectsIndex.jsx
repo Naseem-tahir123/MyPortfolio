@@ -6,6 +6,7 @@ import ProjectCard, { ProjectCardSkeleton } from '../components/ProjectCard';
 import { useProjects, useProfile } from '../services/queries';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { allTags, hasTag } from '../lib/projects';
+import { projectsIndexMeta } from '../lib/seo';
 
 const chip =
     'inline-flex min-h-9 items-center rounded-sm border px-3 font-mono text-label transition-colors duration-(--duration-fast) ease-standard';
@@ -23,12 +24,7 @@ const ProjectsIndex = () => {
         [data, activeTag]
     );
 
-    useDocumentMeta({
-        title: `Projects${profile?.name ? ` · ${profile.name}` : ''}`,
-        description: profile?.name
-            ? `Case studies of AI and software projects built by ${profile.name}.`
-            : 'Case studies of AI and software projects.',
-    });
+    useDocumentMeta(projectsIndexMeta(profile));
 
     const selectTag = (tag) => {
         const next = new URLSearchParams(params);
