@@ -59,6 +59,8 @@ export const useDocumentMeta = ({ title, description, robots, path, type, image 
         meta('name', 'twitter:image', img);
 
         if (jsonLdText) {
+            // Drop JSON-LD baked into prerendered HTML so it is not duplicated.
+            document.head.querySelectorAll('script[data-seo]').forEach((el) => el.remove());
             const script = document.createElement('script');
             script.type = 'application/ld+json';
             script.dataset.seo = '';

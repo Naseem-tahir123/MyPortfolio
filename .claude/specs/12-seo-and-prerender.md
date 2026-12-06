@@ -75,4 +75,4 @@ Values come from the profile at build time.
 4. Run Lighthouse SEO audit on `/` and one project page.
 
 ## Status
-Not started
+Done. Prerender uses playwright-core (no bundled browser download); see scripts/prerender.mjs.
