@@ -8,6 +8,7 @@ describe('getVideoEmbed: allowlisted iframes', () => {
         'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
         'https://player.vimeo.com/video/76979871',
         'https://player.vimeo.com/video/76979871?h=abc123',
+        'https://drive.google.com/file/d/1wP-RdbLc9Ke0AjGmTEIAx8HqWR0ihlwD/preview',
     ])('embeds %s in an iframe', (url) => {
         expect(getVideoEmbed(url)).toEqual({ kind: 'iframe', src: new URL(url).href });
     });

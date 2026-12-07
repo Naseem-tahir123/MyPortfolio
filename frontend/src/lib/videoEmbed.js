@@ -1,7 +1,7 @@
 /**
  * Video allowlist. Decides how a demo video URL may be rendered:
  *
- * - `{ kind: 'iframe', src }` for https://www.youtube.com/embed/<id> and
+ * - `{ kind: 'iframe', src }` for https://www.youtube.com/embed/<id>, https://drive.google.com/file/d/<id>/preview and
  *   https://player.vimeo.com/video/<id>
  * - `{ kind: 'video', src }` for direct HTTPS files ending in .mp4 or .webm
  * - `{ kind: 'link', src }` for any other valid http(s) URL (render an outbound link)
@@ -12,6 +12,7 @@ const IFRAME_HOSTS = {
     'www.youtube.com': /^\/embed\/[\w-]+\/?$/,
     'www.youtube-nocookie.com': /^\/embed\/[\w-]+\/?$/,
     'player.vimeo.com': /^\/video\/\d+\/?$/,
+    'drive.google.com': /^\/file\/d\/[\w-]+\/preview\/?$/,
 };
 
 const DIRECT_FILE = /\.(mp4|webm)$/i;
