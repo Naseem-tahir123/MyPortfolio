@@ -43,6 +43,7 @@ export const CASE_STUDY_TEMPLATE = `## Problem
 export const slugify = (text) =>
     String(text ?? '')
         .normalize('NFKD')
+        // eslint-disable-next-line no-control-regex -- intentionally matches everything outside ASCII
         .replace(/[^\x00-\x7f]/g, '')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')

@@ -112,6 +112,7 @@ const ChatWidget = () => {
             </button>
 
             {isOpen && (
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- dialog handles Escape/Tab for its focus trap
                 <div
                     role="dialog"
                     aria-labelledby={titleId}
