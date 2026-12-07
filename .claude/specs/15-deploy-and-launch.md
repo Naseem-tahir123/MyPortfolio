@@ -78,4 +78,4 @@ Order matters: API rewrite first. Replace `<backend-project>` with the real URL 
 3. Trigger a deliberate bad deploy on a preview to confirm rollback steps.
 
 ## Status
-Not started
+Code and docs done: `frontend/vercel.json` API rewrite (backend hostname is a `BACKEND-PROJECT` placeholder), same-origin `/api/v1` default, `docs/DEPLOY.md` runbook. Pending, needs the owner: real backend URL, Vercel env vars, production migration/seed/admin bootstrap, and the deployed-site acceptance checks.
