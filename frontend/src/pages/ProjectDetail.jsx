@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, PlayCircle } from 'lucide-react';
 import { FiGithub } from 'react-icons/fi';
 import { Button, Divider, Eyebrow, Heading, Section, Skeleton, Tag } from '../components/ui';
 import ErrorState from '../components/ErrorState';
-import VideoModal from '../components/VideoModel';
+import VideoModal from '../components/VideoModal';
 import { isNotFound, useProfile, useProject, useProjects } from '../services/queries';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { parseCaseStudy, toBlocks } from '../lib/parseCaseStudy';

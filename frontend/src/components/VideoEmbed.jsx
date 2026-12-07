@@ -31,7 +31,7 @@ const VideoEmbed = ({ url, title, autoPlay = false, className }) => {
     return (
         <div className={cx('relative aspect-video w-full bg-black', className)}>
             {embed.kind === 'video' ? (
-                <video src={embed.src} controls autoPlay={autoPlay} playsInline className="h-full w-full object-contain">
+                <video src={embed.src} controls preload={autoPlay ? "auto" : "none"} autoPlay={autoPlay} playsInline className="h-full w-full object-contain">
                     <a href={embed.src}>Download the demo video</a>
                 </video>
             ) : (
