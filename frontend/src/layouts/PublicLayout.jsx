@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import SkipLink from '../components/SkipLink';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import ChatWidget from '../components/ChatWidget';
+const ChatWidget = lazy(() => import('../components/ChatWidget'));
 import { ChatProvider } from '../context/ChatContext';
 import { useAllSettled } from '../hooks/useApi';
 
@@ -33,7 +33,9 @@ const PublicLayout = () => {
                     <Outlet />
                 </main>
                 <Footer />
-                <ChatWidget />
+                <Suspense fallback={null}>
+                    <ChatWidget />
+                </Suspense>
             </div>
         </ChatProvider>
     );
