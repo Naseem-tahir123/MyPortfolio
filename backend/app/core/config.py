@@ -47,9 +47,7 @@ class Settings(BaseSettings):
 
         if self.JWT_SECRET:
             if len(self.JWT_SECRET) < JWT_SECRET_MIN_LENGTH:
-                raise ValueError(
-                    f"JWT_SECRET must be at least {JWT_SECRET_MIN_LENGTH} characters."
-                )
+                raise ValueError(f"JWT_SECRET must be at least {JWT_SECRET_MIN_LENGTH} characters.")
         elif is_prod:
             raise ValueError("JWT_SECRET is required when ENV=production.")
         else:
@@ -66,9 +64,7 @@ class Settings(BaseSettings):
                 raise ValueError("CORS_ORIGINS is required when ENV=production.")
             self.CORS_ORIGINS = DEV_CORS_ORIGINS
         if "*" in self.cors_origins:
-            raise ValueError(
-                "CORS_ORIGINS must list explicit origins; '*' cannot be used with cookies."
-            )
+            raise ValueError("CORS_ORIGINS must list explicit origins; '*' cannot be used with cookies.")
         return self
 
     @property

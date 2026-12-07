@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 # APIRouter allows us to organize and keep our routes in separate files.
 router = APIRouter()
 
+
 @router.get("/health")
 def health_check(db: Session = Depends(get_db)):
     # Try to test the database connection
@@ -28,5 +29,5 @@ def health_check(db: Session = Depends(get_db)):
         "status": "ok",
         "project_name": settings.PROJECT_NAME,
         "message": "Naseem's Portfolio Backend is running smoothly!",
-        "database_status": db_status
+        "database_status": db_status,
     }

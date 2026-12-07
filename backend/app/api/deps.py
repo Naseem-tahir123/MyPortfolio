@@ -61,11 +61,7 @@ def require_admin(request: Request, db: Session = Depends(get_db)) -> AdminUser:
         header = request.headers.get(CSRF_HEADER, "")
         cookie = request.cookies.get(CSRF_COOKIE, "")
         bound = str(claims["csrf"])
-        if not (
-            header
-            and hmac.compare_digest(header, cookie)
-            and hmac.compare_digest(header, bound)
-        ):
+        if not (header and hmac.compare_digest(header, cookie) and hmac.compare_digest(header, bound)):
             raise APIError(status.HTTP_403_FORBIDDEN, "CSRF token missing or invalid", "csrf_invalid")
 
     return admin

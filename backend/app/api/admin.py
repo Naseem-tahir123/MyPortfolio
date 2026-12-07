@@ -1,5 +1,6 @@
 """Admin CRUD for projects, skills and the profile. Every route needs the
 admin session (and the CSRF header on writes) via the router dependency."""
+
 from fastapi import APIRouter, Depends, Response, status
 from pydantic import Field
 from sqlalchemy import func, select
@@ -26,6 +27,7 @@ class ReorderRequest(WriteModel):
 
 
 # --- helpers ----------------------------------------------------------------
+
 
 def _not_found(what: str) -> APIError:
     return APIError(status.HTTP_404_NOT_FOUND, f"{what} not found", "not_found")
@@ -92,6 +94,7 @@ def _check_skill_name_free(db: Session, name: str, exclude_id: int | None = None
 
 # --- projects ---------------------------------------------------------------
 
+
 @router.get("/projects", response_model=list[ProjectRead])
 def list_projects(db: Session = Depends(get_db)):
     # Drafts included.
@@ -156,6 +159,7 @@ def delete_project(project_id: int, db: Session = Depends(get_db)):
 
 # --- skills -----------------------------------------------------------------
 
+
 @router.get("/skills", response_model=list[SkillRead])
 def list_skills(db: Session = Depends(get_db)):
     return db.scalars(select(Skill).order_by(Skill.sort_order, Skill.id)).all()
@@ -209,6 +213,7 @@ def delete_skill(skill_id: int, db: Session = Depends(get_db)):
 
 
 # --- profile ----------------------------------------------------------------
+
 
 @router.get("/profile", response_model=ProfileRead)
 def get_profile(db: Session = Depends(get_db)):

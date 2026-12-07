@@ -15,9 +15,5 @@ router = APIRouter()
 # GET PUBLISHED SKILLS (GET Method)
 @router.get("/skills", response_model=List[SkillRead])
 def get_all_skills(db: Session = Depends(get_db)):
-    stmt = (
-        select(Skill)
-        .where(Skill.status == "published")
-        .order_by(Skill.sort_order, Skill.id)
-    )
+    stmt = select(Skill).where(Skill.status == "published").order_by(Skill.sort_order, Skill.id)
     return db.scalars(stmt).all()

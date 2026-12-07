@@ -3,6 +3,7 @@
 Env vars are set before the app is imported, so tests never touch the real
 database (backend/.env) or call Groq.
 """
+
 import os
 
 os.environ["DATABASE_URL"] = "sqlite://"
@@ -27,9 +28,7 @@ from app.services.chat_prompt import clear_prompt_cache  # noqa: E402
 
 @pytest.fixture
 def db():
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine, autoflush=False)()
     clear_prompt_cache()

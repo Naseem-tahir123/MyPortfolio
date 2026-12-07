@@ -12,6 +12,7 @@ class SkillBase(BaseModel):
     category: str
     is_core_strength: bool = False
 
+
 # 2. Create Schema (For receiving data from the admin)
 class SkillCreate(WriteModel):
     name: Text(50)
@@ -20,6 +21,7 @@ class SkillCreate(WriteModel):
     status: Status = "draft"
     # Optional: if omitted, the skill goes to the end of the list.
     sort_order: Optional[SortOrder] = None
+
 
 # 2b. Update Schema (every field optional)
 class SkillUpdate(PartialModel):
@@ -30,6 +32,7 @@ class SkillUpdate(PartialModel):
     is_core_strength: Optional[bool] = None
     status: Optional[Status] = None
     sort_order: Optional[SortOrder] = None
+
 
 # 3. Read Schema (For sending data back to the user)
 class SkillRead(SkillBase):

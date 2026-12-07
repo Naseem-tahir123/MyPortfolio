@@ -24,16 +24,10 @@ class Project(Base):
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False)
 
     # "draft" or "published". Only published rows are served publicly.
-    status: Mapped[str] = mapped_column(
-        String(16), default="draft", server_default="draft", index=True
-    )
-    sort_order: Mapped[int] = mapped_column(
-        Integer, default=0, server_default="0", index=True
-    )
+    status: Mapped[str] = mapped_column(String(16), default="draft", server_default="draft", index=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0, server_default="0", index=True)
 
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

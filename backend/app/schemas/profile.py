@@ -40,10 +40,19 @@ class ProfileBase(BaseModel):
 
 class ProfileUpdate(PartialModel):
     # Fields left out keep their current value.
-    NOT_NULL = frozenset({
-        "name", "headline", "tagline", "about", "location", "email",
-        "linkedin_url", "github_url", "available_for_work",
-    })
+    NOT_NULL = frozenset(
+        {
+            "name",
+            "headline",
+            "tagline",
+            "about",
+            "location",
+            "email",
+            "linkedin_url",
+            "github_url",
+            "available_for_work",
+        }
+    )
 
     name: Optional[Text(100)] = None
     headline: Optional[Text(200)] = None
