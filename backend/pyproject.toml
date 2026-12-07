@@ -21,7 +21,26 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+# E501: the formatter wraps code; long prompt/description strings are left alone.
+# B008: FastAPI's Depends() in argument defaults is the framework idiom.
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# Star imports register every model with SQLAlchemy; __init__ files re-export.
+"__init__.py" = ["F401"]
+"app/main.py" = ["F403"]
+"alembic/env.py" = ["F403"]
