@@ -128,7 +128,7 @@ const ChatWidget = () => {
                                 <h2 id={titleId} className="text-sm font-bold text-text leading-tight">
                                     {name ? `${name}'s AI assistant` : 'AI assistant'}
                                 </h2>
-                                <p className="text-[11px] text-accent flex items-center gap-1">
+                                <p className="text-xs text-accent flex items-center gap-1">
                                     <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" aria-hidden="true"></span>
                                     Answers from this site's profile and projects
                                 </p>
@@ -204,7 +204,7 @@ const ChatWidget = () => {
                                     key={suggestion}
                                     type="button"
                                     onClick={() => handleSend(suggestion)}
-                                    className="text-[11px] bg-surface hover:border-accent/40 border border-line text-text px-2.5 py-1 rounded-full transition-colors"
+                                    className="text-xs bg-surface hover:border-accent/40 border border-line text-text px-2.5 py-1 rounded-full transition-colors"
                                 >
                                     {suggestion}
                                 </button>
@@ -217,11 +217,11 @@ const ChatWidget = () => {
                         className="p-3 bg-bg/80 border-t border-line"
                     >
                         <div className="flex items-baseline justify-between">
-                            <label htmlFor={inputId} className="text-[11px] font-medium text-muted">
+                            <label htmlFor={inputId} className="text-xs font-medium text-muted">
                                 Your question
                             </label>
                             {remaining <= 100 && (
-                                <span className="text-[11px] text-muted" aria-live="polite">
+                                <span className="text-xs text-muted" aria-live="polite">
                                     {remaining} characters left
                                 </span>
                             )}
