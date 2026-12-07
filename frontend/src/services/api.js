@@ -1,18 +1,18 @@
 import axios from 'axios';
 
 const DEV_FALLBACK_URL = "http://localhost:8000/api/v1";
+// In production the frontend and API share one origin through the vercel.json
+// rewrite, so a relative base works and cookies stay same-site.
+const PROD_DEFAULT_URL = "/api/v1";
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL;
 
-if (!API_BASE_URL) {
-    const message =
-        "API base URL is not set. Define VITE_API_BASE_URL (or VITE_API_URL) in frontend/.env.local or your Vercel project settings.";
-    if (import.meta.env.PROD) {
-        throw new Error(message);
-    }
-    console.warn(`${message} Falling back to ${DEV_FALLBACK_URL} for development.`);
+if (!API_BASE_URL && !import.meta.env.PROD) {
+    console.warn(
+        `VITE_API_BASE_URL is not set. Falling back to ${DEV_FALLBACK_URL} for development.`
+    );
 }
 
-const resolvedBaseUrl = API_BASE_URL || DEV_FALLBACK_URL;
+const resolvedBaseUrl = API_BASE_URL || (import.meta.env.PROD ? PROD_DEFAULT_URL : DEV_FALLBACK_URL);
 
 // Create a base Axios instance
 const api = axios.create({
