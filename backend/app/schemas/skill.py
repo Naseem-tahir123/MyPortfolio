@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.schemas.common import PartialModel, SortOrder, Status, Text, WriteModel
 
+
 # 1. Base Schema (Common fields, used for responses)
 class SkillBase(BaseModel):
     name: str

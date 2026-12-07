@@ -1,8 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import String, Integer, DateTime, Index, func
+from sqlalchemy import DateTime, Index, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.core.database import Base
+
 
 class Skill(Base):
     __tablename__ = "skills"

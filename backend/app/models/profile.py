@@ -1,7 +1,8 @@
 from datetime import datetime
 
-from sqlalchemy import String, Text, Boolean, Integer, DateTime, func, text
+from sqlalchemy import Boolean, DateTime, Integer, String, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.core.database import Base
 
 

@@ -84,6 +84,6 @@ def ask_ai(payload: ChatRequest, request: Request, db: Session = Depends(get_db)
     except Exception:
         # Details stay in the server log; the body never carries the stack or key.
         logger.exception("Groq chat completion failed (model=%s)", CHAT_MODEL)
-        raise APIError(status.HTTP_502_BAD_GATEWAY, UPSTREAM_ERROR, "upstream_error")
+        raise APIError(status.HTTP_502_BAD_GATEWAY, UPSTREAM_ERROR, "upstream_error") from None
 
     return ChatResponse(answer=reply)

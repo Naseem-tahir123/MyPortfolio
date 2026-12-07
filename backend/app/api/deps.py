@@ -52,7 +52,7 @@ def require_admin(request: Request, db: Session = Depends(get_db)) -> AdminUser:
     try:
         admin_id = int(claims["sub"])
     except (TypeError, ValueError):
-        raise _unauthorized()
+        raise _unauthorized() from None
     admin = db.get(AdminUser, admin_id)
     if admin is None:
         raise _unauthorized()

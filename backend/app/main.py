@@ -1,9 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.api import admin, auth, chat, health, projects, skills
+from app.api import profile as profile_api
 from app.core.config import settings
-from app.api import admin, auth, health, projects, skills, chat, profile as profile_api
 from app.core.errors import register_error_handlers
-from app.core.database import engine, Base
 from app.models import *  # Import all models  
 
 # Initialize the FastAPI application

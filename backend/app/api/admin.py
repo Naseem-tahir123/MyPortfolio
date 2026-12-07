@@ -37,7 +37,7 @@ def _commit(db: Session, conflict: APIError) -> None:
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise conflict
+        raise conflict from None
 
 
 def _next_sort_order(db: Session, model) -> int:
@@ -50,7 +50,7 @@ def _reorder(db: Session, model, ids: list[int]) -> None:
     try:
         apply_reorder(rows, ids)
     except ReorderError as exc:
-        raise APIError(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc), "invalid_reorder")
+        raise APIError(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc), "invalid_reorder") from exc
     db.commit()
 
 
