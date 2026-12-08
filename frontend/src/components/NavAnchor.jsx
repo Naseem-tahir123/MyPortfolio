@@ -6,6 +6,8 @@ import { Link, useLocation } from 'react-router-dom';
  */
 const NavAnchor = ({ to, ...props }) => {
     const { pathname } = useLocation();
+    // Content arrives through `props.children`.
+    // eslint-disable-next-line jsx-a11y/anchor-has-content
     if (pathname === '/') return <a href={`#${to}`} {...props} />;
     return <Link to={`/#${to}`} {...props} />;
 };

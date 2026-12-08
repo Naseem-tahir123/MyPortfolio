@@ -9,6 +9,7 @@ Credentials are read from the process environment only, never from a file in
 the repo. Running it again updates the existing admin's email and password,
 so there is always at most one admin row. There is no public signup.
 """
+
 import os
 import sys
 

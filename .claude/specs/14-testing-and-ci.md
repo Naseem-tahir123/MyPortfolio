@@ -86,4 +86,4 @@ jobs:
 3. Introduce a failing assertion on a throwaway branch; confirm red, then revert.
 
 ## Status
-Not started
+Done. Local verification passed (ruff, pytest on Postgres, ESLint, Vitest, build). CI run and branch protection: see PR.

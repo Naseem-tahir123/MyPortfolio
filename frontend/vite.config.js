@@ -25,4 +25,19 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // Long-lived vendor chunks cache across deploys; app code changes more often.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react'
+          if (/node_modules\/(react-router|react-router-dom)\//.test(id)) return 'router'
+          if (/node_modules\/(lucide-react|react-icons)\//.test(id)) return 'icons'
+          if (/node_modules\/axios\//.test(id)) return 'axios'
+          return undefined
+        },
+      },
+    },
+  },
 })

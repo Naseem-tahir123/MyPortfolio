@@ -5,6 +5,7 @@ never reach the model. The rendered prompt is cached for up to
 CACHE_TTL_SECONDS, and rebuilt sooner when the content fingerprint (latest
 updated_at and row counts) changes.
 """
+
 import re
 import threading
 import time
@@ -60,8 +61,7 @@ def _render_profile(profile: Profile | None) -> str:
     if _clean(profile.resume_url):
         lines.append(f"Resume: {_clean(profile.resume_url)}")
     lines.append(
-        "Availability: "
-        + ("Open to new work" if profile.available_for_work else "Not stated as open to new work")
+        "Availability: " + ("Open to new work" if profile.available_for_work else "Not stated as open to new work")
     )
     paragraphs = [_clean(p) for p in (profile.about or "").split("\n\n") if _clean(p)]
     if paragraphs:
@@ -103,9 +103,7 @@ def _render_skills(skills: Iterable[Skill]) -> str:
 
 def render_system_prompt(profile: Profile | None, projects: Sequence[Project], skills: Sequence[Skill]) -> str:
     """Pure render step. Callers must pass published rows only."""
-    knowledge = "\n\n".join(
-        [_render_profile(profile), _render_projects(projects), _render_skills(skills)]
-    )
+    knowledge = "\n\n".join([_render_profile(profile), _render_projects(projects), _render_skills(skills)])
     name = _clean(profile.name) if profile else ""
     email = _clean(profile.email) if profile else ""
     return SYSTEM_PROMPT_TEMPLATE.format(
@@ -136,9 +134,7 @@ def _load_and_render(db: Session) -> str:
     projects = db.scalars(
         select(Project).where(Project.status == PUBLISHED).order_by(Project.sort_order, Project.id)
     ).all()
-    skills = db.scalars(
-        select(Skill).where(Skill.status == PUBLISHED).order_by(Skill.sort_order, Skill.id)
-    ).all()
+    skills = db.scalars(select(Skill).where(Skill.status == PUBLISHED).order_by(Skill.sort_order, Skill.id)).all()
     return render_system_prompt(profile, projects, skills)
 
 

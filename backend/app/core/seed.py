@@ -6,6 +6,7 @@ Safe to run repeatedly: it inserts only if id = 1 is missing.
 Projects and skills are not seeded here: the Alembic migration keeps the
 existing rows and marks them published, so the live content is unchanged.
 """
+
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 

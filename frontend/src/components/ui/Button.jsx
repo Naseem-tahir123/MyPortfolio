@@ -18,6 +18,8 @@ const sizes = {
 /** Renders <a> when `href` is given, otherwise <button type="button">. */
 const Button = ({ variant = 'primary', size = 'md', href, className, type, ...props }) => {
     const classes = cx(base, variants[variant], sizes[size], className);
+    // Content arrives through `props.children`.
+    // eslint-disable-next-line jsx-a11y/anchor-has-content
     if (href) return <a href={href} className={classes} {...props} />;
     return <button type={type || 'button'} className={classes} {...props} />;
 };

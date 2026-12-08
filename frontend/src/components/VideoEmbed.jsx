@@ -31,7 +31,9 @@ const VideoEmbed = ({ url, title, autoPlay = false, className }) => {
     return (
         <div className={cx('relative aspect-video w-full bg-black', className)}>
             {embed.kind === 'video' ? (
-                <video src={embed.src} controls autoPlay={autoPlay} playsInline className="h-full w-full object-contain">
+                // Demo videos are admin-supplied and have no caption files; the fallback link is the alternative.
+                // eslint-disable-next-line jsx-a11y/media-has-caption
+                <video src={embed.src} controls preload={autoPlay ? "auto" : "none"} autoPlay={autoPlay} playsInline className="h-full w-full object-contain">
                     <a href={embed.src}>Download the demo video</a>
                 </video>
             ) : (

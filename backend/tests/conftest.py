@@ -1,43 +1,75 @@
-"""Test setup: an in-memory SQLite database and a fake Groq client.
+"""Test setup: a real Postgres database migrated with Alembic, and a fake Groq client.
 
-Env vars are set before the app is imported, so tests never touch the real
-database (backend/.env) or call Groq.
+TEST_DATABASE_URL points at a throwaway database (local Docker or the CI
+service container). It replaces DATABASE_URL before the app is imported, so
+tests never touch the database in backend/.env, and Groq is always faked.
+
+Local database:
+    docker run -d --name pf-test-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=test -p 5432:5432 postgres:16
 """
+
 import os
 
-os.environ["DATABASE_URL"] = "sqlite://"
+from sqlalchemy.engine import make_url
+
+DEFAULT_TEST_DATABASE_URL = "postgresql+psycopg://postgres:test@localhost:5432/test"
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_DATABASE_URL)
+
+# Tables are truncated between tests, so never run against anything that is
+# not obviously a test database.
+if "test" not in (make_url(TEST_DATABASE_URL).database or ""):
+    raise RuntimeError("TEST_DATABASE_URL must point at a database whose name contains 'test'.")
+
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["GROQ_API_KEY"] = "test-key"
 os.environ["ENV"] = "development"
+os.environ.setdefault("JWT_SECRET", "ci-test-secret-at-least-32-chars-long")
 
 from types import SimpleNamespace  # noqa: E402
 
 import pytest  # noqa: E402
+from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import create_engine  # noqa: E402
+from sqlalchemy import create_engine, text  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
-from sqlalchemy.pool import StaticPool  # noqa: E402
 
+from alembic import command  # noqa: E402
 from app.api import chat as chat_api  # noqa: E402
 from app.api.deps import get_db  # noqa: E402
 from app.core import rate_limit  # noqa: E402
 from app.core.database import Base  # noqa: E402
+from app.core.security import hash_password  # noqa: E402
 from app.main import app  # noqa: E402
+from app.models.admin_user import AdminUser  # noqa: E402
 from app.services.chat_prompt import clear_prompt_cache  # noqa: E402
+
+ADMIN_EMAIL = "admin@example.com"
+ADMIN_PASSWORD = "correct-horse-battery"
+
+
+@pytest.fixture(scope="session")
+def engine():
+    """Schema from `alembic upgrade head`, so migrations are exercised too."""
+    engine = create_engine(TEST_DATABASE_URL)
+    with engine.begin() as conn:
+        conn.execute(text("DROP SCHEMA public CASCADE"))
+        conn.execute(text("CREATE SCHEMA public"))
+    command.upgrade(Config(os.path.join(os.path.dirname(__file__), "..", "alembic.ini")), "head")
+    yield engine
+    engine.dispose()
 
 
 @pytest.fixture
-def db():
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
-    Base.metadata.create_all(engine)
+def db(engine):
+    tables = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
     session = sessionmaker(bind=engine, autoflush=False)()
     clear_prompt_cache()
     try:
         yield session
     finally:
         session.close()
-        engine.dispose()
+        with engine.begin() as conn:
+            conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
         clear_prompt_cache()
 
 
@@ -68,12 +100,29 @@ def fake_groq(monkeypatch):
 
 @pytest.fixture
 def client(db, fake_groq):
-    for limiter in rate_limit.CHAT_LIMITERS:
+    for limiter in (*rate_limit.CHAT_LIMITERS, rate_limit.login_limiter):
         limiter._events.clear()
     app.dependency_overrides[get_db] = lambda: db
     try:
         yield TestClient(app)
     finally:
         app.dependency_overrides.clear()
-        for limiter in rate_limit.CHAT_LIMITERS:
+        for limiter in (*rate_limit.CHAT_LIMITERS, rate_limit.login_limiter):
             limiter._events.clear()
+
+
+@pytest.fixture
+def admin_user(db):
+    admin = AdminUser(email=ADMIN_EMAIL, password_hash=hash_password(ADMIN_PASSWORD))
+    db.add(admin)
+    db.commit()
+    return admin
+
+
+@pytest.fixture
+def admin_client(client, admin_user):
+    """A client logged in as the admin; writes carry the CSRF header automatically."""
+    res = client.post("/api/v1/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    assert res.status_code == 200
+    client.headers["X-CSRF-Token"] = res.json()["csrf_token"]
+    return client

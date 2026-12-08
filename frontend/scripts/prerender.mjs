@@ -1,3 +1,4 @@
+/* global document */
 // Prerenders the public routes (/, /projects, /projects/:slug) into dist/ after `vite build`.
 // Admin routes are never visited. Uses playwright-core (no browser download): it drives
 // a Chromium/Chrome/Edge already on the machine. If no browser or API is available the

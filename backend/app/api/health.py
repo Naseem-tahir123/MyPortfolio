@@ -1,15 +1,17 @@
 import logging
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 from sqlalchemy import text
-from app.core.config import settings
+from sqlalchemy.orm import Session
+
 from app.api.deps import get_db
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
 # APIRouter allows us to organize and keep our routes in separate files.
 router = APIRouter()
+
 
 @router.get("/health")
 def health_check(db: Session = Depends(get_db)):
@@ -27,5 +29,5 @@ def health_check(db: Session = Depends(get_db)):
         "status": "ok",
         "project_name": settings.PROJECT_NAME,
         "message": "Naseem's Portfolio Backend is running smoothly!",
-        "database_status": db_status
+        "database_status": db_status,
     }

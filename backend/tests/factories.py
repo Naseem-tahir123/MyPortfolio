@@ -36,11 +36,11 @@ def add_skill(db, name: str, category: str = "Backend", status: str = "published
 def seed_content(db) -> None:
     """Profile, two published projects, one draft, published and draft skills."""
     add_profile(db)
-    add_project(db, "Arca AI", sort_order=0, is_featured=True,
-                description="Internal HR chatbot with hybrid RAG.")
+    add_project(db, "Arca AI", sort_order=0, is_featured=True, description="Internal HR chatbot with hybrid RAG.")
     add_project(db, "TBB Travel Assistant", sort_order=1)
-    add_project(db, "Secret Draft Project", status="draft", sort_order=2,
-                description="Unreleased work that must stay private.")
+    add_project(
+        db, "Secret Draft Project", status="draft", sort_order=2, description="Unreleased work that must stay private."
+    )
     add_skill(db, "Python", "Languages", sort_order=0, is_core_strength=True)
     add_skill(db, "FastAPI", "Backend", sort_order=1)
     add_skill(db, "pgvector", "Data", sort_order=2)

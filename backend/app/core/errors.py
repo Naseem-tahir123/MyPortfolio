@@ -3,6 +3,7 @@
 Raise APIError(status, detail, code) for a specific code. Plain HTTPExceptions
 still work: they get a code from their status (see DEFAULT_CODES).
 """
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse

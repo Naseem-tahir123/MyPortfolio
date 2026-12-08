@@ -112,7 +112,7 @@ MyPortfolio/
     │   └── main.jsx
     ├── .env.example
     ├── index.html
-    ├── vercel.json           # SPA fallback rewrite
+    ├── vercel.json           # API proxy and SPA fallback rewrites
     └── vite.config.js
 ```
 
@@ -252,31 +252,7 @@ The frontend will be available at `http://localhost:3000`.
 
 ## Deployment
 
-The project is designed for deployment on Vercel as two integrated projects.
-
-### Backend
-
-* **Root Directory:** `backend`
-* **Framework Preset:** Other
-* **Required Environment Variables:**
-
-  * `DATABASE_URL`
-  * `GROQ_API_KEY`
-  * `ENV=production`
-  * `JWT_SECRET` (32+ random characters)
-  * `CORS_ORIGINS` (the frontend's origin)
-
-### Frontend
-
-* **Root Directory:** `frontend`
-* **Framework Preset:** Vite
-* **Required Environment Variable:**
-
-```env
-VITE_API_BASE_URL=https://your-backend-api.vercel.app/api/v1
-```
-
-The frontend's `vercel.json` rewrites unknown paths to `index.html`, so deep links such as `/admin` load the SPA instead of a 404.
+Two Vercel projects (`frontend`, `backend`) behind one origin: the frontend's `vercel.json` rewrites `/api/*` to the backend project and everything else to `index.html` (so deep links like `/projects/<slug>` and `/admin` work). See [docs/DEPLOY.md](docs/DEPLOY.md) for the environment variables, first-deploy runbook, admin bootstrap and rollback.
 
 ## Author
 

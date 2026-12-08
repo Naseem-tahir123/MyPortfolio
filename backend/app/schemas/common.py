@@ -1,4 +1,5 @@
 """Shared field types and helpers for request schemas."""
+
 from typing import Annotated, ClassVar, Literal, Optional
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
@@ -23,6 +24,7 @@ SortOrder = Annotated[int, Field(ge=0, le=1_000_000)]
 
 class WriteModel(BaseModel):
     """Base for request bodies: unknown fields are a 422, not silently dropped."""
+
     model_config = ConfigDict(extra="forbid")
 
 
@@ -32,6 +34,7 @@ class PartialModel(WriteModel):
     A field may be left out, but a column that cannot be NULL may not be sent
     as null. Subclasses list those in NOT_NULL.
     """
+
     NOT_NULL: ClassVar[frozenset[str]] = frozenset()
 
     @model_validator(mode="after")

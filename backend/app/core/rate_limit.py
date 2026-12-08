@@ -7,6 +7,7 @@ Limitations (acceptable for a single personal site):
   uvicorn with --proxy-headers and --forwarded-allow-ips set to the proxy's
   address, or every client shares the proxy's IP.
 """
+
 import math
 import threading
 import time

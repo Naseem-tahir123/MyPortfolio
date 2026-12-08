@@ -1,5 +1,6 @@
 """Content rules shared by the admin API and its schemas: slugs, reordering,
 URL and tech-stack validation."""
+
 import re
 import unicodedata
 from typing import Sequence, TypeVar
@@ -18,6 +19,7 @@ TECH_STACK_ITEM_MAX_LENGTH = 40
 
 
 # --- Slugs -----------------------------------------------------------------
+
 
 def slugify(text: str) -> str:
     """'Arca AI: Hybrid RAG!' -> 'arca-ai-hybrid-rag'."""
@@ -43,6 +45,7 @@ def unique_slug(db: Session, base: str, exclude_id: int | None = None) -> str:
 
 
 # --- Validation (used by the schemas) --------------------------------------
+
 
 def validate_https_url(value: str | None) -> str | None:
     """Allow only absolute https:// URLs, or empty (returned as None).
@@ -83,6 +86,7 @@ def clean_tech_stack(items: list[str]) -> list[str]:
 
 
 # --- Ordering --------------------------------------------------------------
+
 
 class ReorderError(ValueError):
     pass

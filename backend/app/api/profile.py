@@ -8,6 +8,7 @@ from app.schemas.profile import ProfileRead
 
 router = APIRouter()
 
+
 # GET PROFILE (GET Method). The profile is a singleton row (id = 1).
 @router.get("/profile", response_model=ProfileRead)
 def get_profile(db: Session = Depends(get_db)):

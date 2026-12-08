@@ -17,7 +17,7 @@ class ProjectBase(BaseModel):
     description: str
     case_study: str
     tech_stack: List[str]
-    github_url: Optional[str] = None # Optional means this field can be null
+    github_url: Optional[str] = None  # Optional means this field can be null
     demo_video_url: Optional[str] = None
     live_url: Optional[str] = None
     cover_image_url: Optional[str] = None
@@ -43,7 +43,9 @@ class ProjectCreate(WriteModel):
 
 class ProjectUpdate(PartialModel):
     # Every field optional: a PATCH-style update only sends what changes.
-    NOT_NULL = frozenset({"title", "description", "case_study", "tech_stack", "is_featured", "slug", "status", "sort_order"})
+    NOT_NULL = frozenset(
+        {"title", "description", "case_study", "tech_stack", "is_featured", "slug", "status", "sort_order"}
+    )
 
     title: Optional[Text(100)] = None
     description: Optional[Text(500)] = None

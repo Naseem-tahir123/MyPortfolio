@@ -1,4 +1,5 @@
 """Password hashing, session tokens and CSRF tokens for admin auth."""
+
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any
