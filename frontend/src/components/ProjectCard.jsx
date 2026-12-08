@@ -4,7 +4,7 @@ import { Card, Heading, Skeleton, Tag, cx } from './ui';
 import { safeHttpsUrl } from '../lib/links';
 import { cardDescription } from '../lib/projects';
 
-const MAX_TAGS = 5;
+const MAX_TAGS = 4;
 export const COVER_WIDTH = 640;
 export const COVER_HEIGHT = 320;
 
@@ -36,10 +36,10 @@ const ProjectCard = ({ project, headingLevel = 'h3', className }) => {
                         height={COVER_HEIGHT}
                         loading="lazy"
                         decoding="async"
-                        className="aspect-2/1 h-auto w-full object-cover object-top transition-transform duration-500 ease-standard group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                        className="h-44 w-full object-cover object-top sm:h-48 transition-transform duration-500 ease-standard group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     />
                 ) : (
-                    <div aria-hidden="true" className="flex aspect-2/1 w-full items-center justify-center bg-line/40 text-muted transition-colors duration-(--duration-base) group-hover:bg-line/60">
+                    <div aria-hidden="true" className="flex h-44 w-full items-center sm:h-48 justify-center bg-line/40 text-muted transition-colors duration-(--duration-base) group-hover:bg-line/60">
                         <ImageOff size={28} />
                     </div>
                 )}
