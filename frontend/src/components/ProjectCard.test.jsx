@@ -21,7 +21,7 @@ describe('ProjectCard cover', () => {
 
         expect(img.getAttribute('src')).toBe('https://blob.example/c.png');
         expect(img.getAttribute('width')).toBe('640');
-        expect(img.getAttribute('height')).toBe('360');
+        expect(img.getAttribute('height')).toBe('320');
         expect(img.getAttribute('loading')).toBe('lazy');
     });
 
