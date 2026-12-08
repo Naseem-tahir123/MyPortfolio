@@ -10,6 +10,7 @@ import { isEmbeddable } from '../../lib/videoEmbed';
 import { createProject, getAdminProjects, updateProject } from '../../services/adminApi';
 import { refreshPublicProjects } from '../cache';
 import FormField, { CheckboxField } from '../components/FormField';
+import ImageField from '../components/ImageField';
 import TagInput from '../components/TagInput';
 import UnsavedChangesDialog from '../components/UnsavedChangesDialog';
 import { isHttpsOrEmpty, mapServerError } from '../formErrors';
@@ -231,6 +232,22 @@ const ProjectForm = ({ project }) => {
                                 value={values.case_study}
                                 onChange={(e) => set('case_study', e.target.value)}
                                 className={`${props.className} font-mono text-sm`}
+                            />
+                        )}
+                    </FormField>
+
+                    <FormField
+                        id={fieldId('cover_image_url')}
+                        label="Cover image"
+                        error={errors.cover_image_url}
+                        hint="Optional. JPEG, PNG or WebP, up to 3 MB. Shown on the project card and page at 16:9."
+                    >
+                        {(props) => (
+                            <ImageField
+                                id={props.id}
+                                describedBy={props['aria-describedby']}
+                                value={values.cover_image_url}
+                                onChange={(url) => set('cover_image_url', url)}
                             />
                         )}
                     </FormField>

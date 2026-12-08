@@ -20,6 +20,7 @@ export const FIELDS = [
     'github_url',
     'live_url',
     'demo_video_url',
+    'cover_image_url',
     'is_featured',
     'status',
     'sort_order',
@@ -60,6 +61,7 @@ export const emptyProject = () => ({
     github_url: '',
     live_url: '',
     demo_video_url: '',
+    cover_image_url: '',
     is_featured: false,
     status: 'draft',
     sort_order: '',
@@ -75,6 +77,7 @@ export const fromProject = (project) => ({
     github_url: project.github_url ?? '',
     live_url: project.live_url ?? '',
     demo_video_url: project.demo_video_url ?? '',
+    cover_image_url: project.cover_image_url ?? '',
     is_featured: Boolean(project.is_featured),
     status: project.status === 'published' ? 'published' : 'draft',
     sort_order: project.sort_order == null ? '' : String(project.sort_order),
@@ -92,6 +95,7 @@ export const toPayload = (values) => {
         status: values.status,
     };
     for (const field of URL_FIELDS) body[field] = values[field].trim() || null;
+    body.cover_image_url = values.cover_image_url.trim() || null; // '' (Remove) clears the cover
     if (String(values.sort_order).trim() !== '') body.sort_order = Number(values.sort_order);
     if (!body.slug) delete body.slug; // new project: the server generates it
     return body;

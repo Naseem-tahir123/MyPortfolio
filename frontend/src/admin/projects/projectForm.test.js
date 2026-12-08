@@ -49,6 +49,12 @@ describe('payloads', () => {
         expect(body.status).toBe('draft');
     });
 
+    it('sends the cover URL, and null once it is removed', () => {
+        const initial = fromProject({ ...valid(), cover_image_url: 'https://blob.example/c.png' });
+        expect(toPayload(initial).cover_image_url).toBe('https://blob.example/c.png');
+        expect(changedFields({ ...initial, cover_image_url: '' }, initial)).toEqual({ cover_image_url: null });
+    });
+
     it('PATCH body has only the changed fields', () => {
         const initial = fromProject({
             title: 'A', slug: 'a', description: 'd', case_study: 'c', tech_stack: ['React'],
