@@ -24,6 +24,7 @@ class Profile(Base):
     linkedin_url: Mapped[str] = mapped_column(String(250))
     github_url: Mapped[str] = mapped_column(String(250))
     resume_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    photo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     available_for_work: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
