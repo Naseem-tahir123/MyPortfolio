@@ -136,4 +136,13 @@ export const getAdminProfile = async (signal) => (await adminApi.get('/admin/pro
 /** Fields left out keep their value. */
 export const updateProfile = async (data) => (await adminApi.put('/admin/profile', data)).data;
 
+// --- Uploads --------------------------------------------------------------------
+
+/** Uploads an image file (JPEG, PNG or WebP, up to 3 MB). Resolves to its public URL. */
+export const uploadImage = async (file) => {
+    const body = new FormData();
+    body.append('file', file);
+    return (await adminApi.post('/admin/uploads', body)).data.url;
+};
+
 export default adminApi;
