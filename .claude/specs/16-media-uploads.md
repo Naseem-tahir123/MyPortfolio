@@ -47,4 +47,4 @@ Let Naseem upload project cover images and a profile photo from the admin, store
 3. Grep the `dist/` JS for `BLOB_READ_WRITE_TOKEN` value; expect no match.
 
 ## Status
-Not started
+Done. Backend and admin UI implemented. Left to do by hand: create a Vercel Blob store, set `BLOB_READ_WRITE_TOKEN` on the backend project, and upload through the live admin.

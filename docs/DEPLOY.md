@@ -19,6 +19,7 @@ Backend (Vercel project settings):
 |---|---|---|
 | `DATABASE_URL` | yes | Neon pooled connection string (`postgresql+psycopg://...?sslmode=require`) |
 | `GROQ_API_KEY` | yes | Groq key |
+| `BLOB_READ_WRITE_TOKEN` | no | Vercel Blob read/write token for admin image uploads (backend only). Without it, `POST /admin/uploads` returns 503 |
 | `JWT_SECRET` | yes | 32+ random chars: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `CORS_ORIGINS` | yes | `https://naseemtahir-ai.vercel.app` |
 | `ENV` | yes | `production` (startup fails without `JWT_SECRET` / `CORS_ORIGINS`) |
