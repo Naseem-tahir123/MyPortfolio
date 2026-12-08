@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import admin, auth, chat, health, projects, skills
+from app.api import admin, auth, chat, health, projects, skills, uploads
 from app.api import profile as profile_api
 from app.core.config import settings
 from app.core.errors import register_error_handlers
@@ -32,6 +32,7 @@ app.include_router(health.router, prefix=settings.API_V1_STR, tags=["Health"])
 app.include_router(projects.router, prefix=settings.API_V1_STR, tags=["Projects"])
 app.include_router(skills.router, prefix=settings.API_V1_STR, tags=["Skills"])
 app.include_router(admin.router, prefix=settings.API_V1_STR, tags=["Admin"])
+app.include_router(uploads.router, prefix=settings.API_V1_STR, tags=["Admin"])
 app.include_router(profile_api.router, prefix=settings.API_V1_STR, tags=["Profile"])
 app.include_router(chat.router, prefix=settings.API_V1_STR, tags=["AI Assistant"])
 

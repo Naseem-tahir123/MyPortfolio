@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     # Required. Read from the environment or backend/.env; there is no default.
     DATABASE_URL: str
     GROQ_API_KEY: str = ""
+    # Vercel Blob read/write token for admin image uploads. Backend only; when
+    # empty, POST /admin/uploads answers 503.
+    BLOB_READ_WRITE_TOKEN: str = ""
 
     # development | production. Production turns on Secure cookies and makes
     # JWT_SECRET and CORS_ORIGINS mandatory.
