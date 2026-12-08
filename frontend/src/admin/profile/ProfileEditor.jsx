@@ -8,6 +8,7 @@ import { externalLinkProps } from '../../lib/links';
 import { getAdminProfile, updateProfile } from '../../services/adminApi';
 import { refreshPublicProfile } from '../cache';
 import FormField, { CheckboxField } from '../components/FormField';
+import ImageField from '../components/ImageField';
 import UnsavedChangesDialog from '../components/UnsavedChangesDialog';
 import { isHttpsOrEmpty, mapServerError } from '../formErrors';
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
@@ -40,12 +41,13 @@ const URL_FIELDS = [
     { name: 'resume_url', label: 'Resume URL', max: 500, hint: 'Optional. Leave empty to hide the resume link.' },
 ];
 
-const ALL_FIELDS = [...TEXT_FIELDS, ...URL_FIELDS].map((f) => f.name).concat('available_for_work');
+const ALL_FIELDS = [...TEXT_FIELDS, ...URL_FIELDS].map((f) => f.name).concat('photo_url', 'available_for_work');
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const fieldId = (name) => `profile-${name.replace(/_/g, '-')}`;
 
 const fromProfile = (profile) => ({
     ...Object.fromEntries([...TEXT_FIELDS, ...URL_FIELDS].map(({ name }) => [name, profile[name] ?? ''])),
+    photo_url: profile.photo_url ?? '',
     available_for_work: Boolean(profile.available_for_work),
 });
 
@@ -66,7 +68,7 @@ export const validateProfile = (values) => {
 };
 
 const toPayload = (values) => {
-    const body = { available_for_work: values.available_for_work };
+    const body = { available_for_work: values.available_for_work, photo_url: values.photo_url.trim() || null };
     for (const { name } of TEXT_FIELDS) body[name] = values[name].trim();
     body.phone = body.phone || null;
     for (const { name } of URL_FIELDS) body[name] = values[name].trim() || null;
@@ -151,6 +153,23 @@ const ProfileForm = ({ profile }) => {
             <Card className="space-y-5 p-5 md:p-6">
                 <h2 className="text-base font-semibold">Hero and about</h2>
                 {TEXT_FIELDS.slice(0, 4).map(renderField)}
+                <FormField
+                    id={fieldId('photo_url')}
+                    label="Photo"
+                    error={errors.photo_url}
+                    hint="Optional. JPEG, PNG or WebP, up to 3 MB. Shown in the About section."
+                >
+                    {(props) => (
+                        <ImageField
+                            id={props.id}
+                            describedBy={props['aria-describedby']}
+                            value={values.photo_url}
+                            onChange={(url) => set('photo_url', url)}
+                            previewWidth={160}
+                            previewHeight={160}
+                        />
+                    )}
+                </FormField>
             </Card>
             <Card className="space-y-5 p-5 md:p-6">
                 <h2 className="text-base font-semibold">Contact and links</h2>
