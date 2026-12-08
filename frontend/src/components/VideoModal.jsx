@@ -53,7 +53,7 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title }) => {
     if (!open) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-60 flex animate-enter items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
             {/* Clicking the backdrop closes the dialog; it is a button so it is reachable and named. */}
             <button
                 type="button"
@@ -68,21 +68,28 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title }) => {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative w-full max-w-4xl bg-surface border border-line rounded-2xl overflow-hidden shadow-2xl z-10"
+                // Width is capped so header + 16:9 player always fit the viewport height with margin.
+                style={{ width: 'min(100%, 64rem, calc((100dvh - 7rem) * 16 / 9))' }}
+                className="relative z-10 overflow-hidden rounded-xl border border-white/10 bg-neutral-950 shadow-2xl"
             >
-                <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-bg/70">
-                    <h2 id={titleId} className="text-sm font-semibold text-text truncate max-w-[80%]">
+                <div className="flex items-center justify-between gap-3 border-b border-white/10 py-1 pl-5 pr-2 text-white">
+                    <h2 id={titleId} className="min-w-0 truncate text-sm font-semibold">
                         Demo: {title}
                     </h2>
-                    <button
-                        ref={closeRef}
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close video"
-                        className="p-1 rounded-lg text-muted hover:text-text hover:bg-line transition-colors"
-                    >
-                        <X size={20} aria-hidden="true" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-2">
+                        <kbd aria-hidden="true" className="hidden rounded border border-white/20 px-1.5 py-0.5 font-mono text-xs text-white/60 sm:inline">
+                            Esc
+                        </kbd>
+                        <button
+                            ref={closeRef}
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Close video"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        >
+                            <X size={20} aria-hidden="true" />
+                        </button>
+                    </div>
                 </div>
 
                 {/* Player: only allowlisted hosts are embedded (see VideoEmbed). The dialog mounts on click,

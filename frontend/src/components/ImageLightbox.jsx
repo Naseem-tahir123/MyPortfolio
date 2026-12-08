@@ -40,7 +40,7 @@ const ImageLightbox = ({ isOpen, onClose, src, alt, width, height }) => {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="fixed inset-0 z-50 flex animate-enter items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-60 flex animate-enter items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
             <span id={titleId} className="sr-only">
                 {alt} (enlarged image)
@@ -60,7 +60,7 @@ const ImageLightbox = ({ isOpen, onClose, src, alt, width, height }) => {
                 type="button"
                 onClick={onClose}
                 aria-label="Close image"
-                className="absolute right-4 top-4 rounded-full bg-black/60 p-2 text-white transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-black/60 text-white transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
                 <X size={22} aria-hidden="true" />
             </button>
