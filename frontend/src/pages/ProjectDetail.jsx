@@ -9,6 +9,7 @@ import { isNotFound, useProfile, useProject, useProjects } from '../services/que
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { parseCaseStudy, toBlocks } from '../lib/parseCaseStudy';
 import { isEmbeddable } from '../lib/videoEmbed';
+import { safeHttpsUrl } from '../lib/links';
 import { cardDescription, neighbours } from '../lib/projects';
 import { projectMeta } from '../lib/seo';
 
@@ -214,6 +215,7 @@ const ProjectDetail = () => {
     }
 
     const caseStudy = parseCaseStudy(project.case_study);
+    const cover = safeHttpsUrl(project.cover_image_url);
 
     return (
         <Section>
@@ -242,6 +244,18 @@ const ProjectDetail = () => {
 
                     <ProjectLinks project={project} onWatch={() => setVideoOpen(true)} />
                 </header>
+
+                {cover && (
+                    <img
+                        src={cover}
+                        alt={project.title}
+                        width={1280}
+                        height={720}
+                        loading="lazy"
+                        decoding="async"
+                        className="mt-10 aspect-video h-auto w-full rounded-lg border border-line object-cover"
+                    />
+                )}
 
                 <Divider className="my-14" />
 

@@ -1,4 +1,5 @@
 import { Eyebrow, Heading, Section, Skeleton } from './ui';
+import { safeHttpsUrl } from '../lib/links';
 import { useProfile } from '../services/queries';
 
 /** Split text into paragraphs on blank lines. */
@@ -32,6 +33,7 @@ const AboutSkeleton = () => (
 
 const About = () => {
     const { data: profile } = useProfile();
+    const photo = profile ? safeHttpsUrl(profile.photo_url) : null;
 
     // Error is reported once, by the Hero; the section keeps its skeleton until retry succeeds.
     const facts = profile
@@ -62,14 +64,27 @@ const About = () => {
                         ))}
                     </div>
 
-                    <dl className="space-y-5 border-t border-line pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-                        {facts.map((fact) => (
-                            <div key={fact.label}>
-                                <dt className="font-mono text-label uppercase text-muted">{fact.label}</dt>
-                                <dd className="mt-1 text-text">{fact.value}</dd>
-                            </div>
-                        ))}
-                    </dl>
+                    <div className="space-y-6 border-t border-line pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+                        {photo && (
+                            <img
+                                src={photo}
+                                alt={profile.name}
+                                width={240}
+                                height={240}
+                                loading="lazy"
+                                decoding="async"
+                                className="aspect-square h-auto w-40 rounded-lg border border-line object-cover md:w-full md:max-w-60"
+                            />
+                        )}
+                        <dl className="space-y-5">
+                            {facts.map((fact) => (
+                                <div key={fact.label}>
+                                    <dt className="font-mono text-label uppercase text-muted">{fact.label}</dt>
+                                    <dd className="mt-1 text-text">{fact.value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </div>
                 </div>
             )}
         </Section>

@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ImageOff } from 'lucide-react';
 import { Card, Heading, Skeleton, Tag, cx } from './ui';
+import { safeHttpsUrl } from '../lib/links';
 import { cardDescription } from '../lib/projects';
 
 const MAX_TAGS = 5;
+export const COVER_WIDTH = 640;
+export const COVER_HEIGHT = 360;
 
 /**
  * Editorial project card. The title link is stretched over the whole card, so the
@@ -13,6 +16,7 @@ const ProjectCard = ({ project, headingLevel = 'h3', className }) => {
     const tags = project.tech_stack || [];
     const shown = tags.slice(0, MAX_TAGS);
     const hidden = tags.length - shown.length;
+    const cover = safeHttpsUrl(project.cover_image_url);
 
     return (
         <Card
@@ -23,6 +27,24 @@ const ProjectCard = ({ project, headingLevel = 'h3', className }) => {
                 className
             )}
         >
+            <div className="-mx-6 -mt-6 mb-5 overflow-hidden rounded-t-lg md:-mx-8 md:-mt-8 md:mb-6">
+                {cover ? (
+                    <img
+                        src={cover}
+                        alt={project.title}
+                        width={COVER_WIDTH}
+                        height={COVER_HEIGHT}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-video h-auto w-full object-cover"
+                    />
+                ) : (
+                    <div aria-hidden="true" className="flex aspect-video w-full items-center justify-center bg-line/40 text-muted">
+                        <ImageOff size={28} />
+                    </div>
+                )}
+            </div>
+
             {project.is_featured && (
                 <Tag accent className="mb-4 self-start">
                     Featured
