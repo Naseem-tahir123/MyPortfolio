@@ -262,7 +262,7 @@ const ChatWidget = () => {
                     role="dialog"
                     aria-labelledby={titleId}
                     onKeyDown={handleKeyDown}
-                    className="w-[calc(100vw-2rem)] max-w-[400px] h-[min(520px,calc(100svh-2rem))] bg-surface border border-line rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+                    className="w-[calc(100vw-2rem)] max-w-[400px] h-[min(520px,calc(100svh-2rem))] supports-[height:100dvh]:h-[min(520px,calc(100dvh-2rem))] bg-surface border border-line rounded-2xl shadow-2xl flex flex-col overflow-hidden"
                 >
                     {/* Header */}
                     <div className="bg-bg/80 px-4 py-3 border-b border-line flex items-center justify-between">
@@ -308,7 +308,7 @@ const ChatWidget = () => {
                                     <div className="max-w-[85%]">
                                         <p
                                             aria-busy={msg.status === 'streaming' || undefined}
-                                            className={`text-xs md:text-sm p-3 rounded-xl leading-relaxed whitespace-pre-line ${msg.role === 'user'
+                                            className={`text-sm p-3 rounded-xl leading-relaxed whitespace-pre-line ${msg.role === 'user'
                                                 ? 'bg-accent text-on-accent font-medium rounded-br-none'
                                                 : 'bg-bg/90 text-text border border-line rounded-bl-none shadow-sm'
                                                 }`}
@@ -340,7 +340,7 @@ const ChatWidget = () => {
 
                             {error && !busy && (
                                 <div className="flex justify-start">
-                                    <div className="max-w-[85%] p-3 rounded-xl border border-line bg-bg/90 text-xs md:text-sm text-text">
+                                    <div className="max-w-[85%] p-3 rounded-xl border border-line bg-bg/90 text-sm text-text">
                                         <p>{error.message}</p>
                                         <button
                                             type="button"
@@ -406,7 +406,7 @@ const ChatWidget = () => {
                                 autoComplete="off"
                                 onChange={(e) => setInput(e.target.value)}
                                 placeholder="Ask about projects or experience…"
-                                className="flex-1 bg-surface border border-line rounded-lg px-3 py-2 text-xs text-text placeholder:text-muted focus:outline-none focus:border-accent"
+                                className="flex-1 bg-surface border border-line rounded-lg px-3 py-2 text-base sm:text-sm text-text placeholder:text-muted focus:outline-none focus:border-accent"
                             />
                             {busy ? (
                                 <button
