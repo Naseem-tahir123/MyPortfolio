@@ -1,13 +1,20 @@
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button, Container, Eyebrow, Heading, Skeleton } from './ui';
 import ErrorState from './ErrorState';
-import { useProfile } from '../services/queries';
+import HeroParticles from './HeroParticles';
+import RotatingText from './RotatingText';
+import { useProfile, useSkills } from '../services/queries';
 import { useChat } from '../context/ChatContext';
 
 // The shell keeps one height for loading, error and loaded states so content
 // arriving does not shift the page. 4rem = sticky navbar height.
-const Shell = ({ children, busy = false }) => (
-    <section aria-labelledby="hero-heading" aria-busy={busy || undefined} className="flex min-h-[calc(100svh-4rem)] items-center py-16">
+const Shell = ({ children, busy = false, background = null }) => (
+    <section
+        aria-labelledby="hero-heading"
+        aria-busy={busy || undefined}
+        className="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden py-16"
+    >
+        {background}
         <Container>
             <div className="max-w-4xl">{children}</div>
         </Container>
@@ -32,8 +39,14 @@ const HeroSkeleton = () => (
     </div>
 );
 
+// Used until enough skills are marked as core strengths in the admin.
+const FALLBACK_FOCUS = ['production RAG systems', 'LLM guardrails', 'secure FastAPI backends'];
+
 const Hero = () => {
     const { data: profile, error, retry } = useProfile();
+    const { data: skills } = useSkills();
+    const core = (skills || []).filter((s) => s.is_core_strength).map((s) => s.name);
+    const focus = core.length >= 3 ? core.slice(0, 6) : FALLBACK_FOCUS;
     const { openChat } = useChat();
 
     if (!profile && error) {
@@ -59,7 +72,7 @@ const Hero = () => {
     }
 
     return (
-        <Shell>
+        <Shell background={<HeroParticles />}>
             <div className="animate-enter">
                 <Eyebrow className="flex items-center gap-2">
                     {profile.available_for_work ? (
@@ -76,7 +89,12 @@ const Hero = () => {
                     {profile.headline}
                 </Heading>
 
-                <p className="mt-8 max-w-2xl text-lg text-muted sm:text-xl">{profile.tagline}</p>
+                <p className="mt-6 font-mono text-base text-muted sm:text-lg">
+                    <span className="text-text">Focused on</span>{' '}
+                    <RotatingText words={focus} className="inline-flex items-baseline text-accent" />
+                </p>
+
+                <p className="mt-6 max-w-2xl text-lg text-muted sm:text-xl">{profile.tagline}</p>
 
                 <div className="mt-10 flex flex-wrap gap-3">
                     <Button href="#projects" size="lg">
