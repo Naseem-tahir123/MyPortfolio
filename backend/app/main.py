@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -6,6 +8,15 @@ from app.api import profile as profile_api
 from app.core.config import settings
 from app.core.errors import register_error_handlers
 from app.models import *  # Import all models
+
+# uvicorn configures only its own loggers, so app INFO lines (such as the
+# per-request chat_request line) would be dropped. Send them to stderr.
+_app_logger = logging.getLogger("app")
+if not _app_logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+    _app_logger.addHandler(_handler)
+    _app_logger.setLevel(logging.INFO)
 
 # Initialize the FastAPI application
 app = FastAPI(title=settings.PROJECT_NAME, version=settings.VERSION, openapi_url=f"{settings.API_V1_STR}/openapi.json")

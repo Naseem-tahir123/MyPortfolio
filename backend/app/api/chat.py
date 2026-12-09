@@ -69,9 +69,9 @@ def get_async_groq_client() -> AsyncGroq:
 
 def _log_request(endpoint: str, outcome: str, started: float, **fields) -> None:
     """One line per request. Never includes question, answer, history or IP."""
-    extra = " ".join(f"{k}={v}" for k, v in fields.items() if v is not None)
-    latency_ms = round((time.monotonic() - started) * 1000)
-    logger.info("chat_request endpoint=%s outcome=%s latency_ms=%d %s", endpoint, outcome, latency_ms, extra)
+    parts = {"endpoint": endpoint, "outcome": outcome, "latency_ms": round((time.monotonic() - started) * 1000)}
+    parts.update(fields)
+    logger.info("chat_request %s", " ".join(f"{k}={v}" for k, v in parts.items() if v is not None))
 
 
 def _pre_checks(request: Request, endpoint: str, started: float) -> None:
