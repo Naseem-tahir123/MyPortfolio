@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui';
-import { IMAGE_TYPES, validateImageFile } from '../../lib/imageUpload';
+import { prepareImage } from '../../lib/imageResize';
+import { IMAGE_TYPES, MAX_SOURCE_BYTES, validateImageFile } from '../../lib/imageUpload';
 import { mapServerError } from '../formErrors';
 import { uploadImage } from '../../services/adminApi';
 
@@ -20,7 +21,8 @@ const ImageField = ({ id, value, onChange, error, describedBy, previewWidth = 32
         const file = event.target.files?.[0];
         event.target.value = ''; // picking the same file again should still fire
         if (!file) return;
-        const problem = validateImageFile(file);
+        // Check the type first; the 3 MB limit applies after downscaling, so a large photo is fine.
+        const problem = file.size > MAX_SOURCE_BYTES ? 'Use an image under 25 MB.' : validateImageFile({ type: file.type, size: 0 });
         if (problem) {
             setUploadError(problem);
             return;
@@ -28,7 +30,15 @@ const ImageField = ({ id, value, onChange, error, describedBy, previewWidth = 32
         setUploadError('');
         setUploading(true);
         try {
-            onChange(await uploadImage(file));
+            // Large images are scaled down and re-encoded as WebP first (lib/imageResize.js).
+            const prepared = await prepareImage(file);
+            const tooBig = validateImageFile(prepared);
+            if (tooBig) {
+                setUploadError(tooBig);
+                setUploading(false);
+                return;
+            }
+            onChange(await uploadImage(prepared));
         } catch (err) {
             setUploadError(mapServerError(err).message);
         }

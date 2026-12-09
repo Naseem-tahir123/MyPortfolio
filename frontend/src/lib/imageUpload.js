@@ -8,3 +8,6 @@ export const validateImageFile = (file) => {
     if (file.size > MAX_IMAGE_BYTES) return `Use an image of ${MAX_IMAGE_BYTES / (1024 * 1024)} MB or smaller.`;
     return '';
 };
+
+/** Largest original accepted for in-browser downscaling (larger files are rejected up front). */
+export const MAX_SOURCE_BYTES = 25 * 1024 * 1024;

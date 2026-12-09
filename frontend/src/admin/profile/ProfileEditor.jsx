@@ -157,7 +157,7 @@ const ProfileForm = ({ profile }) => {
                     id={fieldId('photo_url')}
                     label="Photo"
                     error={errors.photo_url}
-                    hint="Optional. JPEG, PNG or WebP, up to 3 MB. Shown in the About section."
+                    hint="Optional. JPEG, PNG or WebP. Large images are resized automatically. Shown in the About section."
                 >
                     {(props) => (
                         <ImageField

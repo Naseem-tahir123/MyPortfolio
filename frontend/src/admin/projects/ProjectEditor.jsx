@@ -240,7 +240,7 @@ const ProjectForm = ({ project }) => {
                         id={fieldId('cover_image_url')}
                         label="Cover image"
                         error={errors.cover_image_url}
-                        hint="Optional. JPEG, PNG or WebP, up to 3 MB. Shown on the project card and page at 16:9."
+                        hint="Optional. JPEG, PNG or WebP. Large images are resized automatically. Shown on the project card and page at 16:9."
                     >
                         {(props) => (
                             <ImageField
