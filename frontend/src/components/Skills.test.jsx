@@ -37,10 +37,12 @@ describe('Skills', () => {
         expect(within(backend).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Postgres', 'FastAPI']);
     });
 
-    it('marks core strengths with a dot and a screen-reader label', () => {
-        withData([skill(1, 'Python', 'Languages', 0, true), skill(2, 'Go', 'Languages', 1)]);
+    it('lists core strengths first with a screen-reader label', () => {
+        withData([skill(1, 'Go', 'Languages', 0), skill(2, 'Python', 'Languages', 1, true), skill(3, 'SQL', 'Languages', 2)]);
         render(<Skills />);
 
+        const items = within(screen.getByRole('region', { name: 'Languages' })).getAllByRole('listitem');
+        expect(items.map((li) => li.textContent.replace(' (core strength)', ''))).toEqual(['Python', 'Go', 'SQL']);
         expect(screen.getAllByText('(core strength)')).toHaveLength(1);
         expect(screen.getByText('Python').textContent).toContain('core strength');
     });

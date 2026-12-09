@@ -1,24 +1,32 @@
-import { Card, Eyebrow, Heading, Section, Skeleton, cx } from './ui';
+import { Eyebrow, Heading, Section, Skeleton, cx } from './ui';
 import ErrorState from './ErrorState';
 import { useSkills } from '../services/queries';
 import { groupSkills } from '../lib/skills';
 
 const SkillsSkeleton = () => (
-    <div aria-hidden="true" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div aria-hidden="true" className="border-b border-line">
         {[0, 1, 2].map((i) => (
-            <Card key={i}>
+            <div key={i} className="grid gap-4 border-t border-line py-6 md:grid-cols-[14rem_1fr] md:gap-8">
                 <Skeleton className="h-6 w-32" />
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2">
                     {[0, 1, 2, 3].map((j) => (
-                        <Skeleton key={j} className="h-6 w-20" />
+                        <Skeleton key={j} className="h-8 w-24" />
                     ))}
                 </div>
-            </Card>
+            </div>
         ))}
     </div>
 );
 
-/** Skills grouped by category; categories ordered by their lowest sort_order. */
+/** Core strengths first; otherwise the admin's order is kept (Array.prototype.sort is stable). */
+const coreFirst = (skills) => [...skills].sort((a, b) => Number(b.is_core_strength) - Number(a.is_core_strength));
+
+const chipBase = 'inline-flex min-h-9 items-center rounded-md border px-3 text-sm';
+
+/**
+ * Skills grouped by category, one full-width row per category (label left, chips right),
+ * so uneven chip counts never leave holes. Categories are ordered by their lowest sort_order.
+ */
 const Skills = () => {
     const { data, error, loading, retry } = useSkills();
     const groups = groupSkills(data || []);
@@ -45,44 +53,42 @@ const Skills = () => {
                 <>
                     {data.some((skill) => skill.is_core_strength) && (
                         <p aria-hidden="true" className="-mt-4 mb-8 flex items-center gap-2 text-sm text-muted">
-                            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                            <span className={cx(chipBase, 'min-h-6 border-accent/30 bg-accent/10 px-2 text-xs font-medium text-text')}>
+                                Skill
+                            </span>
                             Core strength
                         </p>
                     )}
-                    <div className="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="border-b border-line">
                         {groups.map(({ category, skills }) => {
                             const headingId = `skills-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
                             return (
-                                <Card
-                                    as="section"
+                                <section
                                     key={category}
                                     aria-labelledby={headingId}
-                                    className="p-6 transition-[border-color,box-shadow] duration-(--duration-base) ease-standard hover:border-muted hover:shadow-card md:p-6"
+                                    className="grid gap-4 border-t border-line py-6 md:grid-cols-[14rem_1fr] md:items-baseline md:gap-8"
                                 >
-                                    <Heading id={headingId} size="h3">
+                                    <h3 id={headingId} className="font-display text-xl font-semibold tracking-tight text-text">
                                         {category}
-                                    </Heading>
-                                    <ul className="mt-5 flex flex-wrap gap-2">
-                                        {skills.map((skill) => (
+                                    </h3>
+                                    <ul className="flex flex-wrap gap-2">
+                                        {coreFirst(skills).map((skill) => (
                                             <li key={skill.id}>
                                                 <span
                                                     className={cx(
-                                                        'inline-flex items-center gap-2 rounded-sm border px-2.5 py-1 text-sm text-text transition-colors duration-(--duration-fast) ease-standard hover:border-accent',
-                                                        skill.is_core_strength ? 'border-accent/40 bg-accent/5' : 'border-line'
+                                                        chipBase,
+                                                        skill.is_core_strength
+                                                            ? 'border-accent/30 bg-accent/10 font-medium text-text'
+                                                            : 'border-line text-muted'
                                                     )}
                                                 >
                                                     {skill.name}
-                                                    {skill.is_core_strength && (
-                                                        <>
-                                                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
-                                                            <span className="sr-only">(core strength)</span>
-                                                        </>
-                                                    )}
+                                                    {skill.is_core_strength && <span className="sr-only"> (core strength)</span>}
                                                 </span>
                                             </li>
                                         ))}
                                     </ul>
-                                </Card>
+                                </section>
                             );
                         })}
                     </div>
