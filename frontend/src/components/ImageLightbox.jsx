@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 /** Full-size image dialog. Esc, the close button or a click outside the image closes it. */
@@ -35,7 +36,8 @@ const ImageLightbox = ({ isOpen, onClose, src, alt, width, height }) => {
 
     if (!isOpen) return null;
 
-    return (
+    // Portalled to <body> so no transformed or clipped ancestor can box the overlay in.
+    return createPortal(
         <div
             role="dialog"
             aria-modal="true"
@@ -53,7 +55,7 @@ const ImageLightbox = ({ isOpen, onClose, src, alt, width, height }) => {
                 width={width}
                 height={height}
                 decoding="async"
-                className="relative max-h-full max-w-full rounded-lg object-contain shadow-2xl"
+                className="relative h-auto max-h-[calc(100dvh-2rem)] w-auto max-w-[calc(100vw-2rem)] rounded-lg object-contain shadow-2xl"
             />
             <button
                 ref={closeRef}
@@ -64,7 +66,8 @@ const ImageLightbox = ({ isOpen, onClose, src, alt, width, height }) => {
             >
                 <X size={22} aria-hidden="true" />
             </button>
-        </div>
+        </div>,
+        document.body
     );
 };
 

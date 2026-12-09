@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import VideoEmbed from './VideoEmbed';
 
@@ -52,7 +53,8 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title }) => {
 
     if (!open) return null;
 
-    return (
+    // Portalled to <body> so no transformed or clipped ancestor can box the overlay in.
+    return createPortal(
         <div className="fixed inset-0 z-60 flex animate-enter items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
             {/* Clicking the backdrop closes the dialog; it is a button so it is reachable and named. */}
             <button
@@ -96,7 +98,8 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title }) => {
                     so no demo media is requested before "Watch demo" is pressed. */}
                 <VideoEmbed url={videoUrl} title={title} autoPlay />
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 
