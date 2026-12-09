@@ -103,6 +103,7 @@ Status legend: every spec starts as `Not started`. Update the `Status` line in e
 | 14 | `14-testing-and-ci.md` | pytest for auth and CRUD, Vitest smoke, lint, GitHub Actions | Should |
 | 15 | `15-deploy-and-launch.md` | Two-project Vercel config, env checklist, migrations, admin bootstrap, rollback | Must |
 | 16 | `16-media-uploads.md` | Optional image uploads via Vercel Blob | Nice |
+| 17 | `17-chatbot-streaming-and-ux.md` | Token streaming, chat bug fixes, widget UX | Should |
 
 ## 5. Implementation order
 
@@ -122,6 +123,7 @@ Status legend: every spec starts as `Not started`. Update the `Status` line in e
 14. 14 Testing and CI (start earlier if desired, after 03)
 15. 15 Deploy and launch
 16. 16 Media uploads (optional)
+17. 17 Chatbot streaming and UX (after 11; deployed checks need 15)
 
 ## 6. Dependency graph
 
@@ -153,6 +155,7 @@ Explicit list:
 - 14 ← 03, 04
 - 15 ← all
 - 16 ← 10
+- 17 ← 11 (deployed streaming check needs 15)
 
 ## 7. Open decisions (confirm before the related spec starts)
 - **Font licences:** free Google Fonts only, unless the user has a paid licence.

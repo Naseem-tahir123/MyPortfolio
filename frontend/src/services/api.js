@@ -12,7 +12,7 @@ if (!API_BASE_URL && !import.meta.env.PROD) {
     );
 }
 
-const resolvedBaseUrl = API_BASE_URL || (import.meta.env.PROD ? PROD_DEFAULT_URL : DEV_FALLBACK_URL);
+export const resolvedBaseUrl = API_BASE_URL || (import.meta.env.PROD ? PROD_DEFAULT_URL : DEV_FALLBACK_URL);
 
 // Create a base Axios instance
 const api = axios.create({
@@ -44,14 +44,5 @@ export const getProject = async (slug, signal) => {
     const response = await api.get(`/projects/${encodeURIComponent(slug)}`, { signal });
     return response.data;
 };
-
-// Function to ask question to AI Assistant
-export const askAI = async (question, history = []) => {
-    const response = await api.post('/chat', {
-        question,
-        history
-    });
-    return response.data;
-}
 
 export default api;

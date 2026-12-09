@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import SkipLink from '../components/SkipLink';
 import Navbar from '../components/Navbar';
@@ -7,22 +7,46 @@ const ChatWidget = lazy(() => import('../components/ChatWidget'));
 import { ChatProvider } from '../context/ChatContext';
 import { useAllSettled } from '../hooks/useApi';
 
-/** Scroll to the hash target after client-side navigation (e.g. /projects/x → /#about). */
-const useHashScroll = () => {
+const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+
+const scrollToHash = (hash) => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+
+/**
+ * Scroll to the hash target after client-side navigation (e.g. /projects/x → /#about).
+ *
+ * Sections above the target (the hero) are skeletons until the API answers, and the
+ * real content is taller, which pushes the target down. So the scroll is repeated once
+ * all queries have settled, unless the visitor has started scrolling on their own.
+ */
+const useHashScroll = (ready) => {
     const { pathname, hash } = useLocation();
+    const pending = useRef(false);
+
     useEffect(() => {
         if (!hash) {
             window.scrollTo(0, 0);
-            return;
+            return undefined;
         }
-        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
-        el?.scrollIntoView();
+        scrollToHash(hash);
+        pending.current = true;
+        const cancel = () => {
+            pending.current = false;
+        };
+        USER_SCROLL_EVENTS.forEach((type) => window.addEventListener(type, cancel, { passive: true, once: true }));
+        return () => USER_SCROLL_EVENTS.forEach((type) => window.removeEventListener(type, cancel));
     }, [pathname, hash]);
+
+    useEffect(() => {
+        if (!ready || !pending.current || !hash) return undefined;
+        pending.current = false;
+        const frame = requestAnimationFrame(() => scrollToHash(hash));
+        return () => cancelAnimationFrame(frame);
+    }, [ready, hash]);
 };
 
 const PublicLayout = () => {
-    useHashScroll();
     const ready = useAllSettled();
+    useHashScroll(ready);
 
     return (
         <ChatProvider>

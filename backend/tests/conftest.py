@@ -8,6 +8,7 @@ Local database:
     docker run -d --name pf-test-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=test -p 5432:5432 postgres:16
 """
 
+import asyncio
 import os
 
 from sqlalchemy.engine import make_url
@@ -98,8 +99,67 @@ def fake_groq(monkeypatch):
     return fake
 
 
+def stream_chunk(content=None, reasoning=None, finish_reason=None):
+    """One Groq ChatCompletionChunk, reduced to the fields the endpoint reads."""
+    delta = SimpleNamespace(content=content, reasoning=reasoning)
+    return SimpleNamespace(choices=[SimpleNamespace(delta=delta, finish_reason=finish_reason)])
+
+
+class FakeAsyncStream:
+    def __init__(self, owner):
+        self.owner = owner
+
+    def __aiter__(self):
+        return self._chunks()
+
+    async def _chunks(self):
+        for i, chunk in enumerate(self.owner.chunks):
+            if self.owner.raise_after == i:
+                raise self.owner.error
+            if self.owner.delay:
+                await asyncio.sleep(self.owner.delay)
+            yield chunk
+        if self.owner.raise_after == len(self.owner.chunks):
+            raise self.owner.error
+
+    async def close(self):
+        self.owner.closed = True
+
+
+class FakeAsyncGroq:
+    """Streams scripted chunks; can raise mid-stream, stall, and records close()."""
+
+    def __init__(self):
+        self.calls = []
+        self.chunks = [
+            stream_chunk(reasoning="The user asks about work."),
+            stream_chunk(content="Naseem builds "),
+            stream_chunk(content="production RAG systems."),
+            stream_chunk(finish_reason="stop"),
+        ]
+        self.error: Exception = RuntimeError("upstream exploded gsk_secret123")
+        self.raise_after: int | None = None
+        self.create_error: Exception | None = None
+        self.delay = 0.0
+        self.closed = False
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+    async def _create(self, **kwargs):
+        self.calls.append(kwargs)
+        if self.create_error:
+            raise self.create_error
+        return FakeAsyncStream(self)
+
+
 @pytest.fixture
-def client(db, fake_groq):
+def fake_async_groq(monkeypatch):
+    fake = FakeAsyncGroq()
+    monkeypatch.setattr(chat_api, "get_async_groq_client", lambda: fake)
+    return fake
+
+
+@pytest.fixture
+def client(db, fake_groq, fake_async_groq):
     for limiter in (*rate_limit.CHAT_LIMITERS, rate_limit.login_limiter):
         limiter._events.clear()
     app.dependency_overrides[get_db] = lambda: db

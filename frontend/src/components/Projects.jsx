@@ -15,7 +15,7 @@ const Projects = () => {
     const total = data?.length ?? 0;
 
     return (
-        <Section id="projects" bordered aria-labelledby="projects-heading" aria-busy={(!data && loading) || undefined}>
+        <Section id="projects" reveal bordered aria-labelledby="projects-heading" aria-busy={(!data && loading) || undefined}>
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <Eyebrow>Selected work</Eyebrow>
@@ -50,7 +50,7 @@ const Projects = () => {
             ) : projects.length === 0 ? (
                 <p className="text-muted">Case studies are on their way.</p>
             ) : (
-                <ul className="grid gap-6 md:grid-cols-2">
+                <ul data-stagger className="grid gap-6 md:grid-cols-2">
                     {projects.map((project) => (
                         <li key={project.id} className="animate-enter">
                             <ProjectCard project={project} />

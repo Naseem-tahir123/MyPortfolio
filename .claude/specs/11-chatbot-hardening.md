@@ -15,7 +15,7 @@ Make the AI assistant safe on a public endpoint, accurate to the current profile
 - Loading and error states inside the widget with clear retry text.
 
 **Out of scope**
-- Streaming responses. Vector search over projects (existing RAG claims stay in the prompt text only). Chat history persistence.
+- Streaming responses (see spec 17). Vector search over projects (existing RAG claims stay in the prompt text only). Chat history persistence.
 
 ## Dependencies
 - 02 (profile, projects, skills data), 04 (admin edits trigger prompt rebuild via cache expiry, not an event).

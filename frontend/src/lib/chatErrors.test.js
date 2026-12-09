@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chatErrorMessage } from './chatErrors';
+import { chatErrorMessage, isAbortError } from './chatErrors';
 
 const httpError = (status, headers = {}) => ({ response: { status, headers } });
 
@@ -15,5 +15,16 @@ describe('chatErrorMessage', () => {
         expect(chatErrorMessage(httpError(422))).toMatch(/1000 characters/);
         expect(chatErrorMessage(new Error('Network Error'))).toMatch(/connection/);
         expect(chatErrorMessage(httpError(502))).toMatch(/could not answer/);
+    });
+
+    it('explains timeouts from both clients', () => {
+        expect(chatErrorMessage({ code: 'timeout' })).toMatch(/took too long/);
+        expect(chatErrorMessage({ code: 'ECONNABORTED' })).toMatch(/took too long/);
+    });
+
+    it('recognises deliberate cancellation', () => {
+        expect(isAbortError(new DOMException('Aborted', 'AbortError'))).toBe(true);
+        expect(isAbortError({ name: 'CanceledError' })).toBe(true);
+        expect(isAbortError(httpError(502))).toBe(false);
     });
 });

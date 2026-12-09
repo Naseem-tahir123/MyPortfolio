@@ -6,5 +6,6 @@ export { default as Button } from './Button';
 export { default as Tag } from './Tag';
 export { default as Card } from './Card';
 export { default as Divider } from './Divider';
+export { default as Reveal } from './Reveal';
 export { default as Skeleton } from './Skeleton';
 export { cx } from './cx';

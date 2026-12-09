@@ -34,6 +34,7 @@ SEED_PROFILE = {
     "linkedin_url": "https://linkedin.com/in/naseem-tahir-balti",
     "github_url": "https://github.com/Naseem-tahir123",
     "resume_url": None,
+    "photo_url": None,
     # Not stated anywhere in the source, so it starts off. Set it in the admin later.
     "available_for_work": False,
 }

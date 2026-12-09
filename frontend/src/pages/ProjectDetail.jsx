@@ -4,11 +4,13 @@ import { ArrowLeft, ArrowRight, ExternalLink, PlayCircle } from 'lucide-react';
 import { FiGithub } from 'react-icons/fi';
 import { Button, Divider, Eyebrow, Heading, Section, Skeleton, Tag } from '../components/ui';
 import ErrorState from '../components/ErrorState';
+import CoverImage from '../components/CoverImage';
 import VideoModal from '../components/VideoModal';
 import { isNotFound, useProfile, useProject, useProjects } from '../services/queries';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { parseCaseStudy, toBlocks } from '../lib/parseCaseStudy';
 import { isEmbeddable } from '../lib/videoEmbed';
+import { safeHttpsUrl } from '../lib/links';
 import { cardDescription, neighbours } from '../lib/projects';
 import { projectMeta } from '../lib/seo';
 
@@ -214,33 +216,37 @@ const ProjectDetail = () => {
     }
 
     const caseStudy = parseCaseStudy(project.case_study);
+    const cover = safeHttpsUrl(project.cover_image_url);
 
     return (
         <Section>
             <article aria-labelledby="project-title" className="animate-enter">
                 <BackLink />
 
-                <header className="mt-8">
-                    <Eyebrow className="flex items-center gap-3">
-                        Case study
-                        {project.is_featured && <Tag accent>Featured</Tag>}
-                    </Eyebrow>
-                    <Heading id="project-title" size="display" as="h1" className="mt-4 max-w-4xl">
-                        {project.title}
-                    </Heading>
-                    <p className="mt-6 max-w-(--container-prose) text-lg text-muted sm:text-xl">{cardDescription(project)}</p>
+                <header className={cover ? 'mt-8 grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14' : 'mt-8'}>
+                    <div>
+                        <Eyebrow className="flex items-center gap-3">
+                            Case study
+                            {project.is_featured && <Tag accent>Featured</Tag>}
+                        </Eyebrow>
+                        <Heading id="project-title" size="display" as="h1" className="mt-4 max-w-4xl">
+                            {project.title}
+                        </Heading>
+                        <p className="mt-6 max-w-(--container-prose) text-lg text-muted sm:text-xl">{cardDescription(project)}</p>
 
-                    {project.tech_stack?.length > 0 && (
-                        <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tech stack">
-                            {project.tech_stack.map((tech) => (
-                                <li key={tech}>
-                                    <Tag>{tech}</Tag>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
+                        {project.tech_stack?.length > 0 && (
+                            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tech stack">
+                                {project.tech_stack.map((tech) => (
+                                    <li key={tech}>
+                                        <Tag>{tech}</Tag>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
 
-                    <ProjectLinks project={project} onWatch={() => setVideoOpen(true)} />
+                        <ProjectLinks project={project} onWatch={() => setVideoOpen(true)} />
+                    </div>
+                    {cover && <CoverImage src={cover} alt={project.title} />}
                 </header>
 
                 <Divider className="my-14" />

@@ -35,6 +35,7 @@ class ProfileBase(BaseModel):
     linkedin_url: str
     github_url: str
     resume_url: Optional[str] = None
+    photo_url: Optional[str] = None
     available_for_work: bool = False
 
 
@@ -64,6 +65,7 @@ class ProfileUpdate(PartialModel):
     linkedin_url: Annotated[HttpsUrl(250), AfterValidator(_empty_to_blank)] = None
     github_url: Annotated[HttpsUrl(250), AfterValidator(_empty_to_blank)] = None
     resume_url: HttpsUrl(500) = None
+    photo_url: HttpsUrl(500) = None
     available_for_work: Optional[bool] = None
 
 

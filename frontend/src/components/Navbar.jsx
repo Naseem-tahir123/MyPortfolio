@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { FileText, Menu, X } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import NavAnchor from './NavAnchor';
 import { Container, Skeleton } from './ui';
+import { externalLinkProps, safeHttpsUrl } from '../lib/links';
 import { useProfile } from '../services/queries';
 
 export const NAV_LINKS = [
@@ -30,6 +31,8 @@ const Navbar = () => {
     const buttonRef = useRef(null);
     const panelRef = useRef(null);
     const location = useLocation();
+    const { data: profile } = useProfile();
+    const resume = safeHttpsUrl(profile?.resume_url);
 
     // Close the menu whenever the route or hash changes.
     useEffect(() => {
@@ -96,6 +99,16 @@ const Navbar = () => {
                 </nav>
 
                 <div className="flex items-center gap-1">
+                    {resume && (
+                        <a
+                            href={resume}
+                            {...externalLinkProps}
+                            className="mr-2 hidden min-h-9 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-sm font-medium text-text transition-colors duration-(--duration-fast) ease-standard hover:border-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:inline-flex"
+                        >
+                            <FileText size={14} aria-hidden="true" />
+                            Resume<span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                    )}
                     <ThemeToggle />
                     <button
                         ref={buttonRef}
@@ -130,6 +143,18 @@ const Navbar = () => {
                                 </NavAnchor>
                             </li>
                         ))}
+                        {resume && (
+                            <li>
+                                <a
+                                    href={resume}
+                                    {...externalLinkProps}
+                                    className="flex items-center gap-2 py-3 text-base font-medium text-text hover:text-accent"
+                                >
+                                    <FileText size={16} aria-hidden="true" />
+                                    Resume<span className="sr-only"> (opens in a new tab)</span>
+                                </a>
+                            </li>
+                        )}
                     </Container>
                 </nav>
             </div>
