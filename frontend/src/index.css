@@ -38,7 +38,7 @@
     --text-label--letter-spacing: 0.12em;
 
     /* Spacing (section rhythm; base 4px scale comes from Tailwind) */
-    --spacing-section: clamp(4rem, 10vw, 8rem);
+    --spacing-section: clamp(3.5rem, 7vw, 6rem);
     --container-content: 72rem;
     --container-prose: 42rem;
 
