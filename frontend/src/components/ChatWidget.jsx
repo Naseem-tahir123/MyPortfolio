@@ -110,7 +110,7 @@ const ChatWidget = () => {
                 type="button"
                 hidden={isOpen}
                 onClick={(e) => openChat(e.currentTarget)}
-                className={`group flex items-center rounded-full bg-accent py-3 font-bold text-on-accent transition-all duration-(--duration-base) ease-standard hover:scale-105 hover:bg-accent/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${compact ? 'gap-0 px-3.5 hover:gap-2 hover:px-5 focus-visible:gap-2 focus-visible:px-5' : 'gap-2 px-5'}`}
+                className={`group relative flex items-center rounded-full bg-accent py-3 font-bold text-on-accent transition-all duration-(--duration-base) ease-standard hover:scale-105 hover:bg-accent/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${compact ? 'gap-0 px-3.5 hover:gap-2 hover:px-5 focus-visible:gap-2 focus-visible:px-5' : 'gap-2 px-5'}`}
             >
                 <Bot size={22} aria-hidden="true" />
                 <span
@@ -122,7 +122,7 @@ const ChatWidget = () => {
                 >
                     Chat with AI
                 </span>
-                <span className="flex h-2 w-2 relative" aria-hidden="true">
+                <span className={compact ? 'absolute right-2 top-2 flex h-2 w-2 group-hover:static group-focus-visible:static' : 'relative flex h-2 w-2'} aria-hidden="true">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-bg opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-bg"></span>
                 </span>
