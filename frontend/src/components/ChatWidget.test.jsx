@@ -118,6 +118,19 @@ describe('ChatWidget', () => {
         }));
     });
 
+    it('formats assistant replies but keeps user text plain', async () => {
+        streamChat.mockImplementationOnce(answers('He uses **FastAPI**. See https://example.com'));
+        renderWidget();
+        open();
+        ask('Tell me **more**');
+        await flush();
+
+        expect(log().querySelector('strong').textContent).toBe('FastAPI');
+        expect(log().querySelectorAll('strong')).toHaveLength(1);
+        expect(log().querySelector('a').getAttribute('href')).toBe('https://example.com/');
+        expect(log().textContent).toContain('Tell me **more**');
+    });
+
     it('shows streamed text as it arrives, then replaces it with the final answer', async () => {
         const control = controlledStream();
         renderWidget();

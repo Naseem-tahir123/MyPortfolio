@@ -5,6 +5,7 @@ import { useProfile } from '../services/queries';
 import { useChat } from '../context/ChatContext';
 import { chatErrorMessage, isAbortError } from '../lib/chatErrors';
 import { HISTORY_MAX_ITEMS, QUESTION_MAX_LENGTH } from '../lib/chatLimits';
+import { renderChatText } from '../lib/renderChatText';
 
 // Auto-scroll follows new text only while the log is this close to the bottom.
 const STICK_THRESHOLD_PX = 48;
@@ -19,7 +20,15 @@ const nextFrame = (cb) =>
 const cancelFrame = (handle) =>
     typeof window.cancelAnimationFrame === 'function' ? window.cancelAnimationFrame(handle) : window.clearTimeout(handle);
 
-const isAnswered = (msg) => msg?.role === 'assistant' && (msg.status === 'done' || (msg.status === 'stopped' && msg.content.trim()));
+const caret = (
+    <span
+        key="caret"
+        aria-hidden="true"
+        className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-accent animate-pulse motion-reduce:animate-none"
+    />
+);
+
+const isAnswered =(msg) => msg?.role === 'assistant' && (msg.status === 'done' || (msg.status === 'stopped' && msg.content.trim()));
 
 /**
  * The conversation without the failed or unanswered turns: each user message
@@ -306,22 +315,20 @@ const ChatWidget = () => {
                                     className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                                 >
                                     <div className="max-w-[85%]">
-                                        <p
-                                            aria-busy={msg.status === 'streaming' || undefined}
-                                            className={`text-sm p-3 rounded-xl leading-relaxed whitespace-pre-line ${msg.role === 'user'
-                                                ? 'bg-accent text-on-accent font-medium rounded-br-none'
-                                                : 'bg-bg/90 text-text border border-line rounded-bl-none shadow-sm'
-                                                }`}
-                                        >
-                                            <span className="sr-only">{msg.role === 'user' ? 'You: ' : 'Assistant: '}</span>
-                                            {msg.content}
-                                            {msg.status === 'streaming' && (
-                                                <span
-                                                    aria-hidden="true"
-                                                    className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-accent animate-pulse motion-reduce:animate-none"
-                                                />
-                                            )}
-                                        </p>
+                                        {msg.role === 'user' ? (
+                                            <p className="text-sm p-3 rounded-xl leading-relaxed whitespace-pre-line bg-accent text-on-accent font-medium rounded-br-none">
+                                                <span className="sr-only">You: </span>
+                                                {msg.content}
+                                            </p>
+                                        ) : (
+                                            <div
+                                                aria-busy={msg.status === 'streaming' || undefined}
+                                                className="text-sm p-3 rounded-xl leading-relaxed space-y-2 bg-bg/90 text-text border border-line rounded-bl-none shadow-sm"
+                                            >
+                                                <span className="sr-only">Assistant: </span>
+                                                {renderChatText(msg.content, { trailing: msg.status === 'streaming' ? caret : null })}
+                                            </div>
+                                        )}
                                         {msg.status === 'stopped' && (
                                             <p className="mt-1 text-xs text-muted">Stopped</p>
                                         )}
