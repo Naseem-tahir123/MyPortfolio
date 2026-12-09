@@ -85,7 +85,7 @@ const About = () => {
                             ))}
                         </div>
 
-                        <dl className="mt-10 grid gap-6 border-t border-line pt-6 sm:grid-cols-3">
+                        <dl data-stagger className="mt-10 grid gap-6 border-t border-line pt-6 sm:grid-cols-3">
                             {facts.map((fact) => (
                                 <div key={fact.label}>
                                     <dt className="font-mono text-label uppercase text-muted">{fact.label}</dt>

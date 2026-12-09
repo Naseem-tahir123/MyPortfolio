@@ -50,7 +50,7 @@ const Projects = () => {
             ) : projects.length === 0 ? (
                 <p className="text-muted">Case studies are on their way.</p>
             ) : (
-                <ul className="grid gap-6 md:grid-cols-2">
+                <ul data-stagger className="grid gap-6 md:grid-cols-2">
                     {projects.map((project) => (
                         <li key={project.id} className="animate-enter">
                             <ProjectCard project={project} />

@@ -3,6 +3,8 @@ import { cx } from './cx';
 
 /**
  * Fades and lifts its children in once, the first time they scroll into view.
+ * Inside it, direct children of an element with `data-stagger` rise in one by one
+ * (see .reveal-armed in index.css).
  *
  * Content is fully visible by default (prerendered HTML, no JavaScript, reduced
  * motion, no IntersectionObserver). After mount, only blocks that start below the
@@ -36,8 +38,9 @@ const Reveal = ({ className, children, ...props }) => {
         <div
             ref={ref}
             className={cx(
-                armed && 'transition-[opacity,transform] duration-700 ease-standard',
+                armed && 'reveal-armed transition-[opacity,transform] duration-700 ease-standard',
                 armed && !shown && 'translate-y-4 opacity-0',
+                armed && shown && 'reveal-shown',
                 className
             )}
             {...props}

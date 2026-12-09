@@ -122,6 +122,24 @@
     }
 }
 
+/* Staggered reveal: direct children of [data-stagger] inside an armed <Reveal> rise in
+   one after another once it is shown (components/ui/Reveal.jsx). */
+.reveal-armed [data-stagger] > * {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition: opacity 600ms var(--ease-standard), transform 600ms var(--ease-standard);
+}
+.reveal-shown [data-stagger] > * {
+    opacity: 1;
+    transform: none;
+}
+.reveal-shown [data-stagger] > :nth-child(2) { transition-delay: 80ms; }
+.reveal-shown [data-stagger] > :nth-child(3) { transition-delay: 160ms; }
+.reveal-shown [data-stagger] > :nth-child(4) { transition-delay: 240ms; }
+.reveal-shown [data-stagger] > :nth-child(5) { transition-delay: 320ms; }
+.reveal-shown [data-stagger] > :nth-child(6) { transition-delay: 400ms; }
+.reveal-shown [data-stagger] > :nth-child(n + 7) { transition-delay: 480ms; }
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;

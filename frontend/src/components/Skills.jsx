@@ -59,7 +59,7 @@ const Skills = () => {
                             Core strength
                         </p>
                     )}
-                    <div className="border-b border-line">
+                    <div data-stagger className="border-b border-line">
                         {groups.map(({ category, skills }) => {
                             const headingId = `skills-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
                             return (
