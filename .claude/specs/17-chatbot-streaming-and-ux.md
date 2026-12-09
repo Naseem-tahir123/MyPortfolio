@@ -134,7 +134,7 @@ Each section below separates **Existing** behaviour (in the code today) from **P
   - After some deltas: keep the partial text, set `status: 'error'`, and show the error copy with "Try again" under it.
   - Retry resends the question with the history from before it, and drops the partial reply.
 - **R4.7 (P0, C7) Announcements.**
-  - Remove `aria-relevant="additions text"` and `aria-live` from the log; keep `role="log"`.
+  - Remove `aria-relevant="additions text"` from the log and set `aria-live="off"` explicitly; keep `role="log"`. (`role="log"` is implicitly `aria-live="polite"`, so leaving the attribute out would not silence it.)
   - Add one visually hidden `<p role="status" aria-live="polite">`. When a reply reaches `done`, it is set to "Assistant replied: {answer}". Errors are set the same way.
   - The streaming bubble has `aria-busy="true"` until it finishes.
 - **R4.8 (P0, C6) Scroll.**
@@ -211,7 +211,7 @@ Each section below separates **Existing** behaviour (in the code today) from **P
 - [ ] "Stop generating" aborts the fetch, keeps the partial text and shows "Stopped". The next question's history includes that partial text as an assistant turn.
 - [ ] Error after some deltas: the partial text stays, the error copy and "Try again" are shown, and retry sends the same question without the partial reply in history.
 - [ ] A failed question followed by a new question: the history sent does not contain the failed question.
-- [ ] The status node is updated once for each completed reply. The log has no `aria-live` and no `aria-relevant` that includes `text`.
+- [ ] The status node is updated once for each completed reply. The log has `aria-live="off"` and no `aria-relevant` that includes `text`.
 - [ ] Scrolling up more than 48px during a stream: the scroll position does not change, and "Jump to latest" appears and works.
 - [ ] A 404 from `/chat/stream` falls back to `askAI`, and the answer is shown.
 - [ ] No first byte within 30 seconds (fake timers) shows the timeout copy with retry.
@@ -269,4 +269,19 @@ Each section below separates **Existing** behaviour (in the code today) from **P
   - `frontend/src/context/ChatContext.jsx`
 
 ## Status
-Not started.
+In progress: code complete on `feat/chat-streaming`; manual checks on a deployed preview still to do.
+
+- **Tests:** pytest 94/94, including 14 new stream tests in `tests/test_chat_stream.py`; the existing `test_chat_api.py` passes unchanged. Vitest 179/179. ruff and eslint are clean.
+- **R1.10, Groq SDK 1.7.0:** answer text arrives in `delta.content` and reasoning in `delta.reasoning`, so only `content` is forwarded. `AsyncStream.close()` is async.
+- **Local live check (uvicorn + real Groq):** first `delta` at about 0.85 s, then incremental deltas and one `done`; no reasoning text in the stream.
+- **Logging:** the per-request `chat_request` line appears under uvicorn. This needed an `app` logger handler in `app/main.py`, because uvicorn only configures its own loggers.
+- **Bundle (NFR3):** the ChatWidget chunk went from 2.88 to 5.69 KB gzipped, and the main `index` chunk went from 13.14 to 12.39 KB. Net growth is about 2.1 KB, within the 3 KB budget.
+- **Deviations from the text above:**
+  - The streaming client lives in `frontend/src/services/chatApi.js` (with `askAI`), not `api.js`, so it stays in the lazily loaded chat chunk. `api.js` only exports `resolvedBaseUrl`.
+  - The log uses `aria-live="off"` (see R4.7).
+- **Still to do (manual):**
+  - On a Vercel preview, check whether the `/api` rewrite passes chunks through unbuffered.
+  - Time to first token p50 over 10 samples.
+  - NVDA/VoiceOver hears each finished reply once.
+  - iOS Safari: no zoom on focus; input stays visible with the keyboard open.
+  - Tab moves on past the dialog.
