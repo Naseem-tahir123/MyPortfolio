@@ -15,7 +15,7 @@ const Projects = () => {
     const total = data?.length ?? 0;
 
     return (
-        <Section id="projects" bordered aria-labelledby="projects-heading" aria-busy={(!data && loading) || undefined}>
+        <Section id="projects" reveal bordered aria-labelledby="projects-heading" aria-busy={(!data && loading) || undefined}>
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <Eyebrow>Selected work</Eyebrow>

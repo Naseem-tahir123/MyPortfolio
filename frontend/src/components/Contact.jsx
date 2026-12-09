@@ -30,7 +30,7 @@ const Contact = () => {
 
     return (
         // Profile errors are reported once, by the Hero; this section keeps its skeleton until retry succeeds.
-        <Section id="contact" bordered aria-labelledby="contact-heading" aria-busy={!profile || undefined}>
+        <Section id="contact" reveal bordered aria-labelledby="contact-heading" aria-busy={!profile || undefined}>
             <Eyebrow>Contact</Eyebrow>
             <Heading id="contact-heading" size="h2" className="mt-3 mb-6">
                 Let&apos;s talk

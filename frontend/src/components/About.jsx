@@ -48,7 +48,7 @@ const About = () => {
         : [];
 
     return (
-        <Section id="about" bordered aria-labelledby="about-heading" aria-busy={!profile || undefined}>
+        <Section id="about" reveal bordered aria-labelledby="about-heading" aria-busy={!profile || undefined}>
             <Eyebrow>About</Eyebrow>
             <Heading id="about-heading" size="h2" className="mt-3 mb-10">
                 {profile ? `About ${profile.name.split(' ')[0]}` : 'About'}

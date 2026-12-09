@@ -24,7 +24,7 @@ const Skills = () => {
     const groups = groupSkills(data || []);
 
     return (
-        <Section id="skills" bordered aria-labelledby="skills-heading" aria-busy={(!data && loading) || undefined}>
+        <Section id="skills" reveal bordered aria-labelledby="skills-heading" aria-busy={(!data && loading) || undefined}>
             <Eyebrow>Capabilities</Eyebrow>
             <Heading id="skills-heading" size="h2" className="mt-3 mb-10">
                 Skills
@@ -57,7 +57,7 @@ const Skills = () => {
                                     as="section"
                                     key={category}
                                     aria-labelledby={headingId}
-                                    className="animate-enter p-6 transition-[border-color,box-shadow] duration-(--duration-base) ease-standard hover:border-muted hover:shadow-card md:p-6"
+                                    className="p-6 transition-[border-color,box-shadow] duration-(--duration-base) ease-standard hover:border-muted hover:shadow-card md:p-6"
                                 >
                                     <Heading id={headingId} size="h3">
                                         {category}
