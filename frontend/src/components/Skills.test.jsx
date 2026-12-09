@@ -37,12 +37,12 @@ describe('Skills', () => {
         expect(within(backend).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Postgres', 'FastAPI']);
     });
 
-    it('marks core strengths with a text label', () => {
+    it('marks core strengths with a dot and a screen-reader label', () => {
         withData([skill(1, 'Python', 'Languages', 0, true), skill(2, 'Go', 'Languages', 1)]);
         render(<Skills />);
 
-        expect(screen.getAllByText('Core')).toHaveLength(1);
-        expect(screen.getByText('Python').textContent).toContain('Core');
+        expect(screen.getAllByText('(core strength)')).toHaveLength(1);
+        expect(screen.getByText('Python').textContent).toContain('core strength');
     });
 
     it('shows an error state with retry when loading failed', () => {

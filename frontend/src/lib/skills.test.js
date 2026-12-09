@@ -4,6 +4,13 @@ import { groupSkills } from './skills';
 const s = (id, name, category, sort_order, extra = {}) => ({ id, name, category, sort_order, is_core_strength: false, ...extra });
 
 describe('groupSkills', () => {
+    it('merges categories that differ only in case, spaces or punctuation', () => {
+        const groups = groupSkills([s(1, 'RAG', 'AI/ML', 1), s(2, 'PyTorch', 'AI / ML', 2), s(3, 'Groq', 'ai ml', 3)]);
+        expect(groups).toHaveLength(1);
+        expect(groups[0].category).toBe('AI/ML');
+        expect(groups[0].skills.map((x) => x.name)).toEqual(['RAG', 'PyTorch', 'Groq']);
+    });
+
     it('groups unsorted input and orders categories by their lowest sort_order', () => {
         const input = [
             s(1, 'React', 'Frontend', 5),

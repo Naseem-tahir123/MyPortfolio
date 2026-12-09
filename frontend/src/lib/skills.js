@@ -1,3 +1,9 @@
+/** Grouping key: "AI/ML", "AI / ML" and "ai ml" are the same category. */
+export const categoryKey = (category) =>
+    String(category ?? '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '');
+
 const byOrder = (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || (a.id ?? 0) - (b.id ?? 0);
 
 /**
@@ -9,11 +15,13 @@ const byOrder = (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || (a.id ?? 
  */
 export const groupSkills = (skills = []) => {
     const groups = [...skills].sort(byOrder).reduce((acc, skill) => {
-        const category = skill.category?.trim() || 'Other';
-        if (!acc.has(category)) acc.set(category, []);
-        acc.get(category).push(skill);
+        const label = skill.category?.trim() || 'Other';
+        const key = categoryKey(label) || 'other';
+        // The first-seen spelling (lowest sort_order) is the one displayed.
+        if (!acc.has(key)) acc.set(key, { category: label, skills: [] });
+        acc.get(key).skills.push(skill);
         return acc;
     }, new Map());
     // Input was pre-sorted, so Map insertion order is already "lowest sort_order first".
-    return [...groups].map(([category, items]) => ({ category, skills: items }));
+    return [...groups.values()];
 };
