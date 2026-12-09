@@ -17,6 +17,8 @@ const ChatWidget = () => {
     const name = firstName(profile?.name);
 
     const [input, setInput] = useState('');
+    // After scrolling past the hero, the launcher shrinks to an icon so it covers less content.
+    const [compact, setCompact] = useState(false);
     const [loading, setLoading] = useState(false);
     // The conversation sent back as history. The greeting is not part of it.
     const [messages, setMessages] = useState([]);
@@ -83,6 +85,13 @@ const ChatWidget = () => {
         }
     };
 
+    useEffect(() => {
+        const onScroll = () => setCompact(window.scrollY > 400);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
     const suggestions = [
         name ? `What has ${name} built?` : 'What projects are featured?',
         'What are the core skills?',
@@ -101,10 +110,18 @@ const ChatWidget = () => {
                 type="button"
                 hidden={isOpen}
                 onClick={(e) => openChat(e.currentTarget)}
-                className="flex items-center gap-2 px-5 py-3 rounded-full bg-accent text-on-accent font-bold hover:bg-accent/85 hover:scale-105 transition-all duration-(--duration-fast) ease-standard"
+                className={`group flex items-center rounded-full bg-accent py-3 font-bold text-on-accent transition-all duration-(--duration-base) ease-standard hover:scale-105 hover:bg-accent/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${compact ? 'gap-0 px-3.5 hover:gap-2 hover:px-5 focus-visible:gap-2 focus-visible:px-5' : 'gap-2 px-5'}`}
             >
                 <Bot size={22} aria-hidden="true" />
-                <span>Chat with AI</span>
+                <span
+                    className={
+                        compact
+                            ? 'max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-(--duration-base) ease-standard group-hover:max-w-40 group-hover:opacity-100 group-focus-visible:max-w-40 group-focus-visible:opacity-100'
+                            : ''
+                    }
+                >
+                    Chat with AI
+                </span>
                 <span className="flex h-2 w-2 relative" aria-hidden="true">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-bg opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-bg"></span>
