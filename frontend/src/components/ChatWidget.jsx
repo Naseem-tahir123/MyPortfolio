@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Bot, X, Send, Sparkles, Loader2, RotateCcw, Square, ArrowDown } from 'lucide-react';
+import { Bot, X, Send, Sparkles, Loader2, RotateCcw, Square, ArrowDown, MessageSquarePlus } from 'lucide-react';
 import { streamChat } from '../services/api';
 import { useProfile } from '../services/queries';
 import { useChat } from '../context/ChatContext';
 import { chatErrorMessage, isAbortError } from '../lib/chatErrors';
-import { HISTORY_MAX_ITEMS, QUESTION_MAX_LENGTH } from '../lib/chatLimits';
+import { HISTORY_MAX_ITEMS, QUESTION_MAX_LENGTH, STORED_MESSAGES_MAX } from '../lib/chatLimits';
 import { renderChatText } from '../lib/renderChatText';
 
 // Auto-scroll follows new text only while the log is this close to the bottom.
@@ -49,7 +49,37 @@ const completedTurns = (messages) => {
 
 const toHistory = (messages) => messages.slice(-HISTORY_MAX_ITEMS).map(({ role, content }) => ({ role, content }));
 
-const upsertAssistant = (messages, id, fields) =>
+// Per-tab storage only: never shared or sent anywhere. Every access is guarded,
+// because storage can be blocked or throw (private windows, disabled site data).
+const STORAGE_KEY = 'chat:v1';
+
+function loadMessages() {
+    try {
+        const parsed = JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(parsed)) return [];
+        const valid = parsed
+            .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+            .map(({ role, content, status }) => ({ id: newId(), role, content, status: status === 'stopped' ? 'stopped' : 'done' }));
+        return completedTurns(valid).slice(-STORED_MESSAGES_MAX);
+    } catch {
+        return [];
+    }
+}
+
+function saveMessages(messages) {
+    try {
+        if (messages.length) {
+            const stored = messages.map(({ role, content, status }) => ({ role, content, status }));
+            window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+        } else {
+            window.sessionStorage.removeItem(STORAGE_KEY);
+        }
+    } catch {
+        // Storage unavailable: the conversation simply won't survive a reload.
+    }
+}
+
+const upsertAssistant =(messages, id, fields) =>
     messages.some((m) => m.id === id)
         ? messages.map((m) => (m.id === id ? { ...m, ...fields } : m))
         : [...messages, { id, role: 'assistant', ...fields }];
@@ -65,7 +95,7 @@ const ChatWidget = () => {
     // idle → waiting (request sent, nothing streamed yet) → streaming → idle.
     const [phase, setPhase] = useState('idle');
     // [{ id, role, content, status }]; assistant status is streaming | done | stopped | error.
-    const [messages, setMessages] = useState([]);
+    const [messages, setMessages] = useState(loadMessages);
     // { message, question, base } for the last failed send; retry resends question with base as history.
     const [error, setError] = useState(null);
     // Read once by screen readers when a reply finishes (or fails); streamed chunks are not announced.
@@ -119,6 +149,11 @@ const ChatWidget = () => {
         setAtBottom(true);
         scrollToBottom();
     };
+
+    // Keep finished turns for this tab, so a reload restores the conversation.
+    useEffect(() => {
+        if (phase === 'idle') saveMessages(completedTurns(messages).slice(-STORED_MESSAGES_MAX));
+    }, [messages, phase]);
 
     // Abort a running stream and drop a pending frame when the widget unmounts.
     useEffect(() => () => {
@@ -211,6 +246,15 @@ const ChatWidget = () => {
         inputRef.current?.focus();
     };
 
+    const handleNewConversation = () => {
+        if (busy) return;
+        setMessages([]);
+        setError(null);
+        setAnnouncement('');
+        setInput('');
+        inputRef.current?.focus();
+    };
+
     const handleKeyDown = (e) => {
         if (e.key === 'Escape') {
             e.stopPropagation();
@@ -289,14 +333,28 @@ const ChatWidget = () => {
                                 </p>
                             </div>
                         </div>
-                        <button
-                            type="button"
-                            onClick={closeChat}
-                            aria-label="Close chat"
-                            className="text-muted hover:text-text p-1 rounded-md transition-colors"
-                        >
-                            <X size={18} aria-hidden="true" />
-                        </button>
+                        <div className="flex items-center gap-1">
+                            {(messages.length > 0 || error) && (
+                                <button
+                                    type="button"
+                                    onClick={handleNewConversation}
+                                    disabled={busy}
+                                    aria-label="Start a new conversation"
+                                    title="New conversation"
+                                    className="text-muted hover:text-text p-1 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    <MessageSquarePlus size={18} aria-hidden="true" />
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={closeChat}
+                                aria-label="Close chat"
+                                className="text-muted hover:text-text p-1 rounded-md transition-colors"
+                            >
+                                <X size={18} aria-hidden="true" />
+                            </button>
+                        </div>
                     </div>
 
                     {/* Messages. aria-live is off: the status node above announces finished replies. */}

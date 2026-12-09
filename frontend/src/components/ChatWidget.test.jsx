@@ -56,7 +56,10 @@ const controlledStream = () => {
     });
 };
 
-beforeEach(() => streamChat.mockReset());
+beforeEach(() => {
+    streamChat.mockReset();
+    sessionStorage.clear();
+});
 afterEach(cleanup);
 
 describe('ChatWidget', () => {
@@ -261,6 +264,61 @@ describe('ChatWidget', () => {
             ],
         }));
         expect(log().textContent).not.toContain('Lost question');
+    });
+
+    it('restores finished turns after a reload and clears them on New conversation', async () => {
+        streamChat.mockImplementationOnce(answers('Hello!'));
+        renderWidget();
+        open();
+        ask('Hi');
+        await flush();
+        streamChat.mockImplementationOnce(fails(new Error('Network Error')));
+        ask('Failed one');
+        await flush();
+        cleanup();
+
+        // Simulated reload: a fresh mount reads sessionStorage.
+        renderWidget();
+        open();
+        expect(log().textContent).toContain('Hello!');
+        expect(log().textContent).not.toContain('Failed one');
+        expect(screen.queryByRole('button', { name: 'What are the core skills?' })).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Start a new conversation' }));
+
+        expect(log().textContent).not.toContain('Hello!');
+        expect(screen.getByRole('button', { name: 'What are the core skills?' })).toBeTruthy();
+        expect(document.activeElement).toBe(screen.getByLabelText('Your question'));
+        expect(sessionStorage.getItem('chat:v1')).toBeNull();
+    });
+
+    it('works when sessionStorage throws', async () => {
+        const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+            throw new Error('blocked');
+        });
+        const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new Error('blocked');
+        });
+        try {
+            streamChat.mockImplementationOnce(answers('Still works.'));
+            renderWidget();
+            open();
+            ask('Hi');
+            await flush();
+            expect(log().textContent).toContain('Still works.');
+        } finally {
+            getItem.mockRestore();
+            setItem.mockRestore();
+        }
+    });
+
+    it('disables New conversation while a reply is streaming', async () => {
+        controlledStream();
+        renderWidget();
+        open();
+        ask('Hi');
+        await flush();
+        expect(screen.getByRole('button', { name: 'Start a new conversation' }).disabled).toBe(true);
     });
 
     it('does not pull the view down after the visitor scrolls up', async () => {
