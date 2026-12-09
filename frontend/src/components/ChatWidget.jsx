@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Bot, X, Send, Sparkles, Loader2, RotateCcw, Square, ArrowDown, MessageSquarePlus } from 'lucide-react';
-import { streamChat } from '../services/api';
+import { streamChat } from '../services/chatApi';
 import { useProfile } from '../services/queries';
 import { useChat } from '../context/ChatContext';
 import { chatErrorMessage, isAbortError } from '../lib/chatErrors';

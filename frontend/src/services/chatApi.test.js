@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const post = vi.fn();
 vi.mock('axios', () => ({ default: { create: () => ({ post, get: vi.fn() }) } }));
 
-const { streamChat } = await import('./api');
+const { streamChat } = await import('./chatApi');
 
 const encoder = new TextEncoder();
 

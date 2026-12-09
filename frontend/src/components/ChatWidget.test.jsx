@@ -2,12 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
-vi.mock('../services/api', () => ({ streamChat: vi.fn() }));
+vi.mock('../services/chatApi', () => ({ streamChat: vi.fn() }));
 vi.mock('../services/queries', () => ({
     useProfile: () => ({ data: { name: 'Naseem Tahir' } }),
 }));
 
-const { streamChat } = await import('../services/api');
+const { streamChat } = await import('../services/chatApi');
 const { ChatProvider, useChat } = await import('../context/ChatContext');
 const { default: ChatWidget } = await import('./ChatWidget');
 
