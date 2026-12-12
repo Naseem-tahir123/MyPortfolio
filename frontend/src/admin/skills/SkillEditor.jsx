@@ -26,6 +26,22 @@ export const validateSkill = (values) => {
     return errors;
 };
 
+/** The existing category spelled like `typed` (ignoring case and outer spaces), or null. */
+export const findCategory = (categories, typed) => {
+    const key = typed.trim().toLowerCase();
+    if (!key) return null;
+    return categories.find((c) => c.trim().toLowerCase() === key) ?? null;
+};
+
+/** Hint under the category box: says whether the typed name joins a group or starts a new one. */
+export const categoryHint = (categories, typed) => {
+    const name = typed.trim();
+    if (!name) return categories.length ? 'Pick an existing category or type a new name to create one.' : 'Type a category name, e.g. AI/ML.';
+    const match = findCategory(categories, name);
+    if (!match) return `New category "${name}" will be created.`;
+    return match === name ? undefined : `Will be added to "${match}".`;
+};
+
 /**
  * Add form (no `skill`) or inline edit form for one skill. New skills default to
  * published so they show on the site straight away.
@@ -67,7 +83,8 @@ const SkillEditor = ({ skill, categories = [], onSaved, onCancel, onDirtyChange,
 
         const body = {
             name: values.name.trim(),
-            category: values.category.trim(),
+            // Reuse the existing spelling so "ai/ml" joins "AI/ML" instead of starting a second group.
+            category: findCategory(categories, values.category) ?? values.category.trim(),
             is_core_strength: values.is_core_strength,
             status: values.published ? 'published' : 'draft',
         };
@@ -112,7 +129,7 @@ const SkillEditor = ({ skill, categories = [], onSaved, onCancel, onDirtyChange,
                     max={SKILL_LIMITS.category}
                     count={values.category.length}
                     error={errors.category}
-                    hint={categories.length ? 'Pick an existing category or type a new one.' : undefined}
+                    hint={categoryHint(categories, values.category)}
                 >
                     {(props) => (
                         <input
@@ -122,6 +139,7 @@ const SkillEditor = ({ skill, categories = [], onSaved, onCancel, onDirtyChange,
                             list={listId}
                             value={values.category}
                             onChange={(e) => set('category', e.target.value)}
+                            placeholder={categories.length ? 'Pick one or type a new category' : 'e.g. AI/ML'}
                             autoComplete="off"
                         />
                     )}
